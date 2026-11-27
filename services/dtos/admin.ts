@@ -56,7 +56,6 @@ export interface AdminUser {
   last_login: string;
   total_requests: number;
   requests_today: number;
-  trial_used: boolean;
   billing_interval: string;
   remaining_credits: number;
 }
@@ -78,5 +77,20 @@ export interface AdminRequestsParams {
 // ── Email ──
 
 export interface SendEmailResponse {
+  message: string;
+}
+
+// ── System status ──
+
+export interface AdminSystemStatusResponse {
+  downtime: boolean;
+  banner: boolean;
+  message: string;
+  updated_at?: string;
+}
+
+export interface AdminSystemStatusUpdateBody {
+  downtime: boolean;
+  banner: boolean;
   message: string;
 }

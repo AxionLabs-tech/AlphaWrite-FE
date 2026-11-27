@@ -30,9 +30,14 @@ const faqs = [
       "AlphaWrite is designed to help you learn, revise and improve your own writing — not to misrepresent authorship. Always follow your institution's policies on AI use and proper citation. Humanize and Detect are tools to help you understand how your writing reads; they're not a shortcut around academic integrity.",
   },
   {
-    question: "Can I try AlphaWrite for free?",
+    question: "Do you offer a free plan?",
     answer:
-      "Yes. The Free plan gets you access to the Academic Writing tools with a daily request limit — no credit card required. Paid plans unlock higher limits and will include the new study features as they ship.",
+      "AlphaWrite is a subscription-only service. Pick a plan on our pricing page to get started — you can cancel anytime.",
+  },
+  {
+    question: "What happens if I exceed my plan's word limit?",
+    answer:
+      "If you reach your plan's word or request limit, you can upgrade to a higher tier at any time for increased capacity. Your existing content and settings are preserved when you switch plans. You can also cancel or change your plan at any time.",
   },
 ];
 

@@ -207,6 +207,15 @@ export function useCancelSubscription(): UseCancelSubscriptionResult {
   return { cancelSubscription, isLoading, error, resetError };
 }
 
+// --- useIsSubscribed ---
+/** Lightweight check: does the authenticated user have a paid plan? Reads from auth context — no network call. */
+export function useIsSubscribed(): boolean {
+  const auth = useAuthOptional();
+  if (!auth?.isAuthenticated) return false;
+  const plan = auth.user?.plan_type?.toLowerCase();
+  return !!plan && ["basic", "pro", "premium"].includes(plan);
+}
+
 // --- useReactivateSubscription ---
 export interface UseReactivateSubscriptionResult {
   reactivateSubscription: () => Promise<boolean>;

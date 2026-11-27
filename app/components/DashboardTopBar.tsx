@@ -53,11 +53,13 @@ const MENU_LINKS = [
     href: "/dashboard/account",
     label: "Profile",
     icon: UserRound,
+    external: false,
   },
   {
     href: "/dashboard/settings",
     label: "Settings",
     icon: Settings,
+    external: false,
   },
   {
     href: "mailto:support@alphawrite.com",
@@ -69,6 +71,7 @@ const MENU_LINKS = [
     href: "/#faq",
     label: "Help",
     icon: HelpCircle,
+    external: false,
   },
 ] as const;
 

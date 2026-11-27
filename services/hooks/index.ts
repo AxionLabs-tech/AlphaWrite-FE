@@ -32,6 +32,7 @@ export {
   usePaymentSuccess,
   useCancelSubscription,
   useReactivateSubscription,
+  useIsSubscribed,
 } from "./billing";
 export type {
   UseCreateCheckoutSessionResult,

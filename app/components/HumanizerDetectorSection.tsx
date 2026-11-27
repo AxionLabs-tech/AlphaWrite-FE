@@ -11,7 +11,7 @@ import { ApiError } from "@/services/apiClient";
 import { useDemoText } from "@/app/context/DemoContext";
 import { useAuthModal } from "@/app/context/AuthModalContext";
 import { useHistoryModal } from "@/app/context/HistoryModalContext";
-import { useAuthOptional } from "@/services/hooks";
+import { useAuthOptional, useIsSubscribed } from "@/services/hooks";
 import { toast } from "sonner";
 
 export default function HumanizerDetectorSection() {
@@ -19,6 +19,8 @@ export default function HumanizerDetectorSection() {
   const { openAuthModal } = useAuthModal();
   const { openHistoryModal } = useHistoryModal();
   const auth = useAuthOptional();
+  const isSubscribed = useIsSubscribed();
+  const isPaywallLocked = !!auth?.isAuthenticated && !isSubscribed;
   const router = useRouter();
 
   const handleOpenWritingAssistant = useCallback(() => {
@@ -48,6 +50,10 @@ export default function HumanizerDetectorSection() {
       openAuthModal();
       return;
     }
+    if (isPaywallLocked) {
+      router.push("/#pricing");
+      return;
+    }
     setHumanizedResult(null);
     setInsufficientCredits(false);
     resetHumanizeError();
@@ -64,10 +70,18 @@ export default function HumanizerDetectorSection() {
       }
       throw e;
     }
-  }, [text, auth?.isLoading, auth?.isAuthenticated, openAuthModal, paraphraseApi, resetHumanizeError]);
+  }, [text, auth?.isLoading, auth?.isAuthenticated, isPaywallLocked, openAuthModal, paraphraseApi, resetHumanizeError, router]);
 
   const handleDetect = useCallback(async () => {
     if (!text.trim()) return;
+    if (!auth?.isLoading && !auth?.isAuthenticated) {
+      openAuthModal();
+      return;
+    }
+    if (isPaywallLocked) {
+      router.push("/#pricing");
+      return;
+    }
     setDetectionResult(null);
     resetDetectError();
     try {
@@ -76,7 +90,7 @@ export default function HumanizerDetectorSection() {
     } catch {
       // Error surfaced via detectError from hook
     }
-  }, [text, detectAiApi, resetDetectError]);
+  }, [text, auth?.isLoading, auth?.isAuthenticated, isPaywallLocked, openAuthModal, detectAiApi, resetDetectError, router]);
 
   const handleCopy = useCallback(() => {
     if (!humanizedResult || humanizedResult.length === 0) return;
@@ -274,7 +288,16 @@ export default function HumanizerDetectorSection() {
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              {mode === "humanizer" && (
+              {isPaywallLocked ? (
+                <button
+                  type="button"
+                  onClick={() => router.push("/#pricing")}
+                  className="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-[#8B5CF6] to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/30 transition-all duration-200 hover:opacity-95 hover:shadow-xl hover:shadow-violet-500/25"
+                >
+                  <ArrowUp className="size-4" aria-hidden />
+                  Subscribe to continue
+                </button>
+              ) : mode === "humanizer" ? (
                 <button
                   type="button"
                   onClick={handleHumanize}
@@ -293,8 +316,7 @@ export default function HumanizerDetectorSection() {
                     </>
                   )}
                 </button>
-              )}
-              {mode === "detector" && (
+              ) : (
                 <button
                   type="button"
                   onClick={handleDetect}

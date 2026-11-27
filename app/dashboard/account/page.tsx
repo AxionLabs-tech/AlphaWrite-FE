@@ -263,7 +263,7 @@ export default function DashboardPage() {
                 <h3 className="text-lg font-bold text-slate-900">Cancel subscription?</h3>
                 <p className="mt-3 text-sm text-slate-600">
                   Your subscription will remain active until the end of your current billing period
-                  {periodEnd ? ` (${periodEnd})` : ""}. After that, you&apos;ll be moved to the Free plan.
+                  {periodEnd ? ` (${periodEnd})` : ""}. After that, you&apos;ll lose access until you resubscribe.
                 </p>
                 <p className="mt-2 text-sm text-slate-500">
                   You can reactivate anytime before the period ends.
