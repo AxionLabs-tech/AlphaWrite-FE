@@ -16,7 +16,6 @@ export interface CheckSubscriptionResponse {
   email: string;
   plan_type: string;
   billing_interval: string | null;
-  trial_used: boolean;
   subscription_status: string;
   remaining_credits: number;
   word_limit: number;
@@ -39,7 +38,6 @@ export interface PaymentSuccessUser {
   plan_type: string;
   subscription_status: string;
   billing_interval: string | null;
-  trial_used: boolean;
   remaining_credits: number;
   subscription_start: string | null;
   subscription_end: string | null;
@@ -62,7 +60,6 @@ export interface SubscriptionStatusResponse {
   subscription_status: string;
   billing_interval: string | null;
   remaining_credits: number;
-  trial_used: boolean;
   subscription_start: string | null;
   subscription_end: string | null;
   next_credit_reset: string | null;

@@ -32,6 +32,7 @@ import {
   useConversations,
   useDeleteConversation,
   useDetectAi,
+  useIsSubscribed,
   useParaphrase,
   useStyleFingerprint,
 } from "@/services/hooks";
@@ -114,6 +115,8 @@ export default function WritePage() {
 
   // --- data hooks ---
   const auth = useAuthOptional();
+  const isSubscribed = useIsSubscribed();
+  const isPaywallLocked = !!auth?.isAuthenticated && !isSubscribed;
   const conversations = useConversations();
   const conversation = useConversation();
   const chat = useChat();
@@ -182,6 +185,10 @@ export default function WritePage() {
   const handleSend = useCallback(async () => {
     const message = draft.trim();
     if (!message || isBusy) return;
+    if (isPaywallLocked) {
+      window.location.href = "/#pricing";
+      return;
+    }
 
     setDraft("");
     const userMsg: ThreadMessage = {
@@ -228,7 +235,7 @@ export default function WritePage() {
         // chat.error is populated
       }
     }
-  }, [draft, isBusy, streamEnabled, activeId, effectiveUseStyle, chat, chatStream, conversations]);
+  }, [draft, isBusy, isPaywallLocked, streamEnabled, activeId, effectiveUseStyle, chat, chatStream, conversations]);
 
   // After a successful stream finishes, materialize the streamed text into messages
   const streamedText = chatStream.text;
@@ -454,6 +461,18 @@ export default function WritePage() {
         {/* Composer */}
         <div className="bg-gradient-to-b from-transparent via-white/80 to-white px-3 pt-4 lg:px-8 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="mx-auto max-w-3xl">
+            {isPaywallLocked && (
+              <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-violet-200/70 bg-violet-50/70 px-4 py-3 text-sm text-slate-700">
+                <span>A subscription is required to use the writing assistant.</span>
+                <Link
+                  href="/#pricing"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-violet-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-violet-500/25 transition hover:opacity-95"
+                >
+                  <ArrowUp className="size-3.5" aria-hidden />
+                  Subscribe
+                </Link>
+              </div>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -495,7 +514,15 @@ export default function WritePage() {
                 />
 
                 <div className="ml-auto">
-                  {chatStream.isStreaming ? (
+                  {isPaywallLocked ? (
+                    <Link
+                      href="/#pricing"
+                      className="inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-br from-[#8B5CF6] to-violet-600 px-4 text-[13px] font-semibold text-white shadow-lg shadow-violet-500/40 transition hover:opacity-95"
+                    >
+                      <ArrowUp className="size-4" aria-hidden />
+                      Subscribe to continue
+                    </Link>
+                  ) : chatStream.isStreaming ? (
                     <button
                       type="button"
                       onClick={chatStream.abort}
@@ -667,6 +694,10 @@ function Message({
   const isUser = message.role === "user";
   const [copied, setCopied] = useState(false);
 
+  const auth = useAuthOptional();
+  const isSubscribed = useIsSubscribed();
+  const isPaywallLocked = !!auth?.isAuthenticated && !isSubscribed;
+
   const paraphrase = useParaphrase();
   const detect = useDetectAi();
 
@@ -682,6 +713,10 @@ function Message({
 
   const runHumanize = useCallback(async () => {
     if (!message.content) return;
+    if (isPaywallLocked) {
+      window.location.href = "/#pricing";
+      return;
+    }
     setPanel("humanize");
     paraphrase.resetError();
     try {
@@ -694,10 +729,14 @@ function Message({
     } catch {
       // error surfaced via paraphrase.error
     }
-  }, [message.content, paraphrase]);
+  }, [message.content, isPaywallLocked, paraphrase]);
 
   const runDetect = useCallback(async () => {
     if (!message.content) return;
+    if (isPaywallLocked) {
+      window.location.href = "/#pricing";
+      return;
+    }
     setPanel("detect");
     detect.resetError();
     try {
@@ -706,7 +745,7 @@ function Message({
     } catch {
       // error surfaced via detect.error
     }
-  }, [message.content, detect]);
+  }, [message.content, isPaywallLocked, detect]);
 
   if (isUser) {
     return (

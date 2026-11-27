@@ -10,7 +10,6 @@ export interface User {
   image?: string;
   createdAt?: string;
   plan_type?: string;
-  trial_used?: boolean;
 }
 
 export interface AuthSession {

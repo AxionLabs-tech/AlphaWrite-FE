@@ -25,9 +25,9 @@ const faqs = [
       "Yes. AlphaWrite doesn't simply copy or paraphrase from existing sources — it generates unique rewrites of your content. The output is original text that maintains your intended meaning while being both plagiarism-free and undetectable by AI detectors.",
   },
   {
-    question: "Can I try AlphaWrite for free?",
+    question: "Do you offer a free plan?",
     answer:
-      "Absolutely. Our Free plan gives you 200 words per request with 1 request per day — no credit card required. It's a great way to experience the Humanizer and Detector before upgrading to a paid plan for higher limits.",
+      "AlphaWrite is a subscription-only service. Pick a plan on our pricing page to get started — you can cancel anytime.",
   },
   {
     question: "What happens if I exceed my plan's word limit?",

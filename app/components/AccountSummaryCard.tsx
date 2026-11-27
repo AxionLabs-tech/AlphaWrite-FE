@@ -7,7 +7,6 @@ import { useSubscriptionStatus } from "@/services/hooks";
 import { Skeleton } from "@/app/components/Skeleton";
 
 const PLAN_WORDS: Record<string, string> = {
-  free: "250 words per request",
   basic: "500 words per request",
   pro: "2,000 words per request",
   premium: "4,000 words per request",
@@ -23,10 +22,12 @@ export default function AccountSummaryCard() {
 
   const email = auth?.user?.email ?? "";
   const plan = (subscription?.plan_type ?? auth?.user?.plan_type ?? "free").toLowerCase();
-  const planLabel = plan === "free" ? "Free" : plan.charAt(0).toUpperCase() + plan.slice(1);
-  const wordsLabel = PLAN_WORDS[plan] ?? "250 words per request";
-  const credits = subscription?.remaining_credits ?? null;
   const isPaidPlan = ["basic", "pro", "premium"].includes(plan);
+  const headingLabel = isPaidPlan
+    ? `${plan.charAt(0).toUpperCase() + plan.slice(1)} Account`
+    : "No active plan";
+  const wordsLabel = PLAN_WORDS[plan] ?? "Subscribe to unlock all features";
+  const credits = subscription?.remaining_credits ?? null;
   const showUpgrade = !isPaidPlan || (typeof credits === "number" && credits <= 0);
 
   return (
@@ -39,7 +40,7 @@ export default function AccountSummaryCard() {
             </div>
             <div className="min-w-0 space-y-1">
               <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-                {planLabel} Account
+                {headingLabel}
               </h2>
               {email ? (
                 <>

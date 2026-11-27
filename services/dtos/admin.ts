@@ -56,7 +56,6 @@ export interface AdminUser {
   last_login: string;
   total_requests: number;
   requests_today: number;
-  trial_used: boolean;
   billing_interval: string;
   remaining_credits: number;
 }

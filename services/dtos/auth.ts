@@ -9,7 +9,6 @@ export interface AuthUser {
   email: string;
   name: string;
   plan_type: string;
-  trial_used: boolean;
   avatar_url?: string;
 }
 

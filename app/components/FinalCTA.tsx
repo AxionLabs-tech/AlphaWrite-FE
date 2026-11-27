@@ -46,10 +46,10 @@ export default function FinalCTA() {
 
               <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                 <Link
-                  href="/#humanizer"
+                  href="#pricing"
                   className="group inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-4 text-[15px] font-semibold text-violet-700 shadow-[0_1px_0_0_rgba(255,255,255,0.6)_inset,0_10px_24px_-8px_rgba(0,0,0,0.3)] transition hover:bg-slate-50"
                 >
-                  Start free trial
+                  Get started
                   <ArrowRight
                     className="size-4 transition-transform group-hover:translate-x-0.5"
                     aria-hidden
@@ -64,7 +64,7 @@ export default function FinalCTA() {
               </div>
 
               <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-white/75">
-                {["14-day free trial", "No credit card required", "Cancel anytime"].map(
+                {["Cancel anytime", "Secure checkout"].map(
                   (item) => (
                     <span key={item} className="inline-flex items-center gap-1.5">
                       <Check className="size-3.5" strokeWidth={2.4} aria-hidden />

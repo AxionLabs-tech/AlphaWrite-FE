@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useCreateCheckoutSession } from "@/services/hooks";
 
 // --- Types (match backend / checkout) ---
-type PlanId = "free" | "basic" | "pro" | "premium";
+type PlanId = "basic" | "pro" | "premium";
 type BillingInterval = "weekly" | "monthly" | "yearly";
 
 export interface CheckoutPayload {
@@ -35,27 +35,6 @@ interface PlanData {
 }
 
 const PLANS: PlanData[] = [
-  {
-    id: "free",
-    name: "Free",
-    tagline: "Good for trying the product.",
-    priceUsd: null,
-    priceCad: null,
-    interval: null,
-    intervalsAvailable: [],
-    priceYearlyUsd: null,
-    priceYearlyCad: null,
-    yearlyPerMonthUsd: null,
-    yearlyPerMonthCad: null,
-    wordsPerRequest: 200,
-    creditsPerPeriod: 200,
-    dailyRequests: 1,
-    features: [
-      "200 words per request",
-      "200 words per period",
-      "1 request per day",
-    ],
-  },
   {
     id: "basic",
     name: "Basic",
@@ -138,8 +117,6 @@ function formatPrice(
   plan: PlanData,
   interval: BillingInterval
 ): { main: string; sub?: string } {
-  if (plan.id === "free") return { main: "Free" };
-
   if (plan.id === "basic") {
     const p = plan.priceUsd!;
     return {
@@ -181,7 +158,6 @@ export default function LandingPricing() {
   const [checkingOutPlan, setCheckingOutPlan] = useState<PlanId | null>(null);
 
   const handleCheckout = async (planId: PlanId) => {
-    if (planId === "free") return;
     resetError();
     const billingInterval = planId === "basic" ? "weekly" : interval;
     const payload = buildCheckoutPayload(planId, billingInterval);
@@ -257,7 +233,7 @@ export default function LandingPricing() {
           </div>
         </div>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
+        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
           {PLANS.map((plan) => {
             const effectiveInterval =
               plan.id === "basic"
@@ -339,30 +315,21 @@ export default function LandingPricing() {
                     isPopular ? "text-slate-400" : "text-slate-500"
                   }`}
                 >
-                  {sub ?? (plan.id === "free" ? "No credit card required" : "Cancel anytime")}
+                  {sub ?? "Cancel anytime"}
                 </p>
 
-                {plan.id === "free" ? (
-                  <Link
-                    href="/#humanizer"
-                    className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-white px-5 py-3.5 text-[15px] font-semibold text-slate-800 shadow-[0_0_0_1px_rgba(226,232,240,1),0_1px_2px_rgba(15,23,42,0.04)] transition hover:shadow-[0_0_0_1px_rgba(203,213,225,1),0_4px_10px_-2px_rgba(15,23,42,0.08)]"
-                  >
-                    Get started free
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => handleCheckout(plan.id)}
-                    className={
-                      isPopular
-                        ? "mt-6 inline-flex w-full items-center justify-center rounded-xl bg-white px-5 py-3.5 text-[15px] font-semibold text-slate-900 shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_8px_20px_-6px_rgba(0,0,0,0.3)] transition hover:bg-slate-50 disabled:opacity-70"
-                        : "mt-6 inline-flex w-full items-center justify-center rounded-xl bg-white px-5 py-3.5 text-[15px] font-semibold text-slate-800 shadow-[0_0_0_1px_rgba(226,232,240,1),0_1px_2px_rgba(15,23,42,0.04)] transition hover:shadow-[0_0_0_1px_rgba(203,213,225,1),0_4px_10px_-2px_rgba(15,23,42,0.08)] disabled:opacity-70"
-                    }
-                  >
-                    {checkingOutPlan === plan.id && isLoading ? "Redirecting…" : "Subscribe"}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => handleCheckout(plan.id)}
+                  className={
+                    isPopular
+                      ? "mt-6 inline-flex w-full items-center justify-center rounded-xl bg-white px-5 py-3.5 text-[15px] font-semibold text-slate-900 shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_8px_20px_-6px_rgba(0,0,0,0.3)] transition hover:bg-slate-50 disabled:opacity-70"
+                      : "mt-6 inline-flex w-full items-center justify-center rounded-xl bg-white px-5 py-3.5 text-[15px] font-semibold text-slate-800 shadow-[0_0_0_1px_rgba(226,232,240,1),0_1px_2px_rgba(15,23,42,0.04)] transition hover:shadow-[0_0_0_1px_rgba(203,213,225,1),0_4px_10px_-2px_rgba(15,23,42,0.08)] disabled:opacity-70"
+                  }
+                >
+                  {checkingOutPlan === plan.id && isLoading ? "Redirecting…" : "Subscribe"}
+                </button>
 
                 <div
                   className={`my-6 h-px ${isPopular ? "bg-white/10" : "bg-slate-200/70"}`}
@@ -395,7 +362,7 @@ export default function LandingPricing() {
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-1 text-center text-sm text-slate-600">
-          <p>No credit card required for Free. Cancel anytime on paid plans.</p>
+          <p>Cancel anytime.</p>
           <p>
             Need a custom plan?{" "}
             <Link href="#cta" className="font-medium text-[#8B5CF6] hover:underline">

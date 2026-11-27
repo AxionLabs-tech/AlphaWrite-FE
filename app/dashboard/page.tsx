@@ -9,11 +9,10 @@ import { useAuth, useSubscriptionStatus, useCancelSubscription, useReactivateSub
 
 function planWordsLabel(plan: string): string {
   const p = plan.toLowerCase();
-  if (p === "free") return "250 words one-time";
   if (p === "basic") return "500 words per request";
   if (p === "pro") return "2,000 words per request";
   if (p === "premium") return "4,000 words per request";
-  return "—";
+  return "Subscribe to unlock all features";
 }
 
 export default function DashboardPage() {
@@ -26,9 +25,11 @@ export default function DashboardPage() {
 
   const email = user?.email ?? Cookies.get("alphawriteEmail") ?? "";
   const plan = (subscription?.plan_type ?? user?.plan_type ?? Cookies.get("alphawritePlan") ?? "free").toLowerCase();
-  const planLabel = plan.charAt(0).toUpperCase() + plan.slice(1);
   const credits = subscription?.remaining_credits ?? 0;
   const isPaidPlan = ["basic", "pro", "premium"].includes(plan);
+  const planHeading = isPaidPlan
+    ? `${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan`
+    : "No active plan";
   const showUpgrade = !isPaidPlan || credits <= 0;
   const isCancelPending = subscription?.cancel_at_period_end === true;
   const periodEnd = subscription?.current_period_end
@@ -143,7 +144,7 @@ export default function DashboardPage() {
                 <p className="text-sm text-amber-600">{subscriptionError}</p>
               ) : (
                 <>
-                  <span className="text-3xl font-bold tracking-tight text-slate-900">{planLabel} Plan</span>
+                  <span className="text-3xl font-bold tracking-tight text-slate-900">{planHeading}</span>
                   <p className="text-sm text-slate-500">{planWordsLabel(plan)}</p>
                   {isCancelPending ? (
                     <p className="mt-1 text-xs text-amber-600">
@@ -204,7 +205,7 @@ export default function DashboardPage() {
             <h3 className="text-lg font-bold text-slate-900">Cancel Subscription?</h3>
             <p className="mt-3 text-sm text-slate-600">
               Your subscription will remain active until the end of your current billing period
-              {periodEnd ? ` (${periodEnd})` : ""}. After that, you&apos;ll be moved to the Free plan.
+              {periodEnd ? ` (${periodEnd})` : ""}. After that, you&apos;ll lose access until you resubscribe.
             </p>
             <p className="mt-2 text-sm text-slate-500">
               You can reactivate anytime before the period ends.

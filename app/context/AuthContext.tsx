@@ -58,7 +58,6 @@ function authUserToUser(a: AuthUser): User {
     name: a.name,
     image: a.avatar_url,
     plan_type: a.plan_type,
-    trial_used: a.trial_used,
   };
 }
 
