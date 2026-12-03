@@ -1,12 +1,14 @@
 "use client";
 
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Users,
   UserCheck,
   DollarSign,
   TrendingUp,
   Activity,
-  Zap,
+  UserPlus,
   Search,
   Filter,
   Download,
@@ -43,22 +45,31 @@ function Skeleton({ className = "" }: { className?: string }) {
 }
 
 export default function AdminDashboard() {
+  const router = useRouter();
   const { data: stats, isLoading: statsLoading } = useAdminStats();
   const { data: users, isLoading: usersLoading } = useAdminUsers({ skip: 0, limit: 5 });
+  const [search, setSearch] = useState("");
+
+  const visibleUsers = useMemo(() => {
+    if (!users) return [];
+    const q = search.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter((u) => u.email.toLowerCase().includes(q));
+  }, [users, search]);
 
   const primaryStats = stats
     ? [
         { title: "Total Users", value: formatNumber(stats.total_users), icon: Users },
+        { title: "Signups (24h)", value: formatNumber(stats.signups_last_24h), icon: UserPlus },
         { title: "Active Users", value: formatNumber(stats.active_users), icon: UserCheck },
         { title: "Total Revenue", value: formatCurrency(stats.revenue), icon: DollarSign },
-        { title: "Total Requests", value: formatNumber(stats.total_requests), icon: TrendingUp },
       ]
     : null;
 
   const secondaryStats = stats
     ? [
+        { title: "Total Requests", value: formatNumber(stats.total_requests), icon: TrendingUp },
         { title: "Humanized Texts", value: formatNumber(stats.total_humanized_texts), icon: Activity },
-        { title: "Humanized Today", value: formatNumber(stats.humanized_texts_today), icon: Zap },
         { title: "Pro Users", value: formatNumber(stats.pro_users), icon: Users },
         { title: "Premium Users", value: formatNumber(stats.premium_users), icon: UserCheck },
       ]
@@ -165,12 +176,15 @@ export default function AdminDashboard() {
               <input
                 type="text"
                 placeholder="Search users..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-4 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-[#8B5CF6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/20"
               />
             </div>
             <div className="flex gap-2">
               <button
                 type="button"
+                onClick={() => router.push("/admin/users")}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-violet-50 px-3.5 py-2.5 text-xs font-semibold text-[#8B5CF6] transition hover:bg-violet-100"
               >
                 <Filter className="size-3.5" aria-hidden />
@@ -211,8 +225,12 @@ export default function AdminDashboard() {
                         <td className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
                       </tr>
                     ))
-                  : users?.map((u) => (
-                      <tr key={u.email} className="transition hover:bg-slate-50/50">
+                  : visibleUsers.map((u) => (
+                      <tr
+                        key={u.email}
+                        onClick={() => router.push(`/admin/users/${encodeURIComponent(u.email)}`)}
+                        className="cursor-pointer transition hover:bg-slate-50/50"
+                      >
                         <td className="whitespace-nowrap px-4 py-3">
                           <div className="flex items-center gap-3">
                             <span className="flex size-8 items-center justify-center rounded-full bg-violet-50 text-xs font-semibold text-[#8B5CF6]">
@@ -239,10 +257,10 @@ export default function AdminDashboard() {
                         </td>
                       </tr>
                     ))}
-                {!usersLoading && (!users || users.length === 0) && (
+                {!usersLoading && visibleUsers.length === 0 && (
                   <tr>
                     <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-400">
-                      No users found.
+                      {search ? `No users matching "${search}".` : "No users found."}
                     </td>
                   </tr>
                 )}

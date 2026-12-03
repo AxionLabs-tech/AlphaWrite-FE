@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Search, Filter, Download, Mail, Send, X, ChevronDown, ImagePlus, Eye, EyeOff } from "lucide-react";
 import AdminLayout from "../../components/admin/AdminLayout";
 import { formatEmailBody } from "@/services/modules/admin";
@@ -16,6 +17,19 @@ import { toast } from "sonner";
 const PAGE_SIZE = 10;
 const PLAN_OPTIONS = ["free", "basic", "pro", "premium"];
 const STATUS_OPTIONS = ["active", "inactive", "cancelled", "trialing"];
+const SIGNUP_OPTIONS = [
+  { value: "", label: "Any time" },
+  { value: "24h", label: "Last 24 hours" },
+  { value: "7d", label: "Last 7 days" },
+  { value: "30d", label: "Last 30 days" },
+] as const;
+type SignupWindow = (typeof SIGNUP_OPTIONS)[number]["value"];
+
+function signupCutoffMs(window: SignupWindow): number | null {
+  if (!window) return null;
+  const hours = window === "24h" ? 24 : window === "7d" ? 24 * 7 : 24 * 30;
+  return Date.now() - hours * 60 * 60 * 1000;
+}
 
 function planBadge(plan: string) {
   const styles: Record<string, string> = {
@@ -48,10 +62,12 @@ function handleImageSelect(
 }
 
 export default function AdminUsersPage() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [filterPlan, setFilterPlan] = useState<string>("");
   const [filterStatus, setFilterStatus] = useState<string>("");
+  const [filterSignup, setFilterSignup] = useState<SignupWindow>("");
   const [showFilter, setShowFilter] = useState(false);
 
   // Send email
@@ -89,11 +105,14 @@ export default function AdminUsersPage() {
 
   const filtered = useMemo(() => {
     if (!users) return [];
-    if (!search) return users;
-    return users.filter((u) =>
-      u.email.toLowerCase().includes(search.toLowerCase())
-    );
-  }, [users, search]);
+    const cutoff = signupCutoffMs(filterSignup);
+    const needle = search.trim().toLowerCase();
+    return users.filter((u) => {
+      if (needle && !u.email.toLowerCase().includes(needle)) return false;
+      if (cutoff != null && new Date(u.created_at).getTime() < cutoff) return false;
+      return true;
+    });
+  }, [users, search, filterSignup]);
 
   const handleSendBulkEmail = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,6 +171,7 @@ export default function AdminUsersPage() {
   const clearFilter = () => {
     setFilterPlan("");
     setFilterStatus("");
+    setFilterSignup("");
     setPage(0);
     setShowFilter(false);
   };
@@ -181,9 +201,9 @@ export default function AdminUsersPage() {
                 >
                   <Filter className="size-3.5" aria-hidden />
                   Filter
-                  {(filterPlan || filterStatus) && (
+                  {(filterPlan || filterStatus || filterSignup) && (
                     <span className="ml-1 flex size-4 items-center justify-center rounded-full bg-[#8B5CF6] text-[10px] text-white">
-                      {(filterPlan ? 1 : 0) + (filterStatus ? 1 : 0)}
+                      {(filterPlan ? 1 : 0) + (filterStatus ? 1 : 0) + (filterSignup ? 1 : 0)}
                     </span>
                   )}
                 </button>
@@ -200,7 +220,7 @@ export default function AdminUsersPage() {
                         {PLAN_OPTIONS.map((p) => <option key={p} value={p}>{p}</option>)}
                       </select>
                     </div>
-                    <div className="mb-3">
+                    <div className="mb-2">
                       <label className="mb-1 block text-[11px] font-semibold uppercase text-slate-500">Status</label>
                       <select
                         value={filterStatus}
@@ -209,6 +229,16 @@ export default function AdminUsersPage() {
                       >
                         <option value="">All</option>
                         {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                    </div>
+                    <div className="mb-3">
+                      <label className="mb-1 block text-[11px] font-semibold uppercase text-slate-500">Signed up</label>
+                      <select
+                        value={filterSignup}
+                        onChange={(e) => setFilterSignup(e.target.value as SignupWindow)}
+                        className="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs focus:border-[#8B5CF6] focus:outline-none"
+                      >
+                        {SIGNUP_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                       </select>
                     </div>
                     <div className="flex gap-2">
@@ -273,7 +303,11 @@ export default function AdminUsersPage() {
                       </tr>
                     ))
                   : filtered.map((u) => (
-                      <tr key={u.email} className="transition hover:bg-slate-50/50">
+                      <tr
+                        key={u.email}
+                        onClick={() => router.push(`/admin/users/${encodeURIComponent(u.email)}`)}
+                        className="cursor-pointer transition hover:bg-slate-50/50"
+                      >
                         <td className="whitespace-nowrap px-5 py-3.5">
                           <div className="flex items-center gap-3">
                             <span className="flex size-8 items-center justify-center rounded-full bg-violet-50 text-xs font-semibold text-[#8B5CF6]">
@@ -285,7 +319,7 @@ export default function AdminUsersPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-5 py-3.5">
+                        <td className="whitespace-nowrap px-5 py-3.5" onClick={(e) => e.stopPropagation()}>
                           <div className="relative inline-block">
                             <select
                               value={u.plan_type}
@@ -309,7 +343,7 @@ export default function AdminUsersPage() {
                         <td className="whitespace-nowrap px-5 py-3.5 text-sm text-slate-500">
                           {new Date(u.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                         </td>
-                        <td className="whitespace-nowrap px-5 py-3.5">
+                        <td className="whitespace-nowrap px-5 py-3.5" onClick={(e) => e.stopPropagation()}>
                           <button
                             type="button"
                             onClick={() => handleSendWelcome(u.email)}

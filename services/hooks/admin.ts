@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { adminApi } from "../modules/admin";
 import { ApiError } from "../apiClient";
 import type {
@@ -276,6 +276,23 @@ export function useUpdateSubscriptions(): UseUpdateSubscriptionsResult {
 }
 
 // ── Auto-fetch hooks ──
+//
+// Module-level caches keep the last successful response in memory so that
+// navigating back to a page shows cached data immediately (no skeleton) while
+// a background refetch keeps things fresh. Cleared on tab close.
+
+let statsCache: AdminStatsResponse | null = null;
+const usersCache = new Map<string, AdminUser[]>();
+const userDetailCache = new Map<string, AdminUser>();
+
+function usersCacheKey(params: AdminUsersParams | undefined): string {
+  return JSON.stringify({
+    skip: params?.skip ?? null,
+    limit: params?.limit ?? null,
+    plan_type: params?.plan_type ?? null,
+    subscription_status: params?.subscription_status ?? null,
+  });
+}
 
 export interface UseAdminStatsResult {
   data: AdminStatsResponse | null;
@@ -286,21 +303,19 @@ export interface UseAdminStatsResult {
 }
 
 export function useAdminStats(): UseAdminStatsResult {
-  const [data, setData] = useState<AdminStatsResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [data, setData] = useState<AdminStatsResponse | null>(statsCache);
+  const [isLoading, setIsLoading] = useState(statsCache == null);
   const [error, setError] = useState<string | null>(null);
-  const hasFetched = useRef(false);
 
   const fetchStats = useCallback(async () => {
     setError(null);
-    if (!hasFetched.current) setIsLoading(true);
+    if (statsCache == null) setIsLoading(true);
     try {
       const res = await adminApi.getStats();
+      statsCache = res;
       setData(res);
-      hasFetched.current = true;
     } catch (e) {
       setError(getErrorMessage(e, "Failed to load stats."));
-      setData(null);
     } finally {
       setIsLoading(false);
     }
@@ -322,36 +337,96 @@ export interface UseAdminUsersResult {
 }
 
 export function useAdminUsers(params?: AdminUsersParams): UseAdminUsersResult {
-  const [data, setData] = useState<AdminUser[] | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const hasFetched = useRef(false);
-
   const skip = params?.skip;
   const limit = params?.limit;
   const planType = params?.plan_type;
   const subStatus = params?.subscription_status;
 
+  const cacheKey = usersCacheKey({ skip, limit, plan_type: planType, subscription_status: subStatus });
+  const cached = usersCache.get(cacheKey) ?? null;
+
+  const [data, setData] = useState<AdminUser[] | null>(cached);
+  const [isLoading, setIsLoading] = useState(cached == null);
+  const [error, setError] = useState<string | null>(null);
+
   const fetchUsers = useCallback(async () => {
     setError(null);
-    if (!hasFetched.current) setIsLoading(true);
+    if (!usersCache.has(cacheKey)) setIsLoading(true);
     try {
       const res = await adminApi.getUsers({ skip, limit, plan_type: planType, subscription_status: subStatus });
+      usersCache.set(cacheKey, res);
       setData(res);
-      hasFetched.current = true;
     } catch (e) {
       setError(getErrorMessage(e, "Failed to load users."));
-      setData(null);
     } finally {
       setIsLoading(false);
     }
-  }, [skip, limit, planType, subStatus]);
+  }, [cacheKey, skip, limit, planType, subStatus]);
 
   useEffect(() => {
+    // Sync state with cache when params change between renders
+    const next = usersCache.get(cacheKey) ?? null;
+    setData(next);
+    setIsLoading(next == null);
     void fetchUsers();
-  }, [fetchUsers]);
+  }, [cacheKey, fetchUsers]);
 
   return { data, isLoading, error, refetch: fetchUsers, resetError: useCallback(() => setError(null), []) };
+}
+
+// ── Single user by email ──
+
+export interface UseAdminUserResult {
+  data: AdminUser | null;
+  isLoading: boolean;
+  error: string | null;
+  notFound: boolean;
+  refetch: () => Promise<void>;
+}
+
+export function useAdminUser(email: string | null | undefined): UseAdminUserResult {
+  const cacheKey = (email ?? "").toLowerCase();
+  const cached = cacheKey ? userDetailCache.get(cacheKey) ?? null : null;
+
+  const [data, setData] = useState<AdminUser | null>(cached);
+  const [isLoading, setIsLoading] = useState(!!email && cached == null);
+  const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
+
+  const fetchUser = useCallback(async () => {
+    if (!email) {
+      setIsLoading(false);
+      return;
+    }
+    setError(null);
+    setNotFound(false);
+    if (!userDetailCache.has(cacheKey)) setIsLoading(true);
+    try {
+      const res = await adminApi.getUserByEmail(email);
+      userDetailCache.set(cacheKey, res);
+      setData(res);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) {
+        userDetailCache.delete(cacheKey);
+        setNotFound(true);
+        setData(null);
+      } else {
+        setError(getErrorMessage(e, "Failed to load user."));
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  }, [email, cacheKey]);
+
+  useEffect(() => {
+    // Sync state with cache when the email changes between renders
+    const next = cacheKey ? userDetailCache.get(cacheKey) ?? null : null;
+    setData(next);
+    setIsLoading(!!email && next == null);
+    void fetchUser();
+  }, [cacheKey, email, fetchUser]);
+
+  return { data, isLoading, error, notFound, refetch: fetchUser };
 }
 
 // ── System status ──

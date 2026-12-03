@@ -44,6 +44,7 @@ export interface AdminStatsResponse {
   total_humanized_texts: number;
   humanized_texts_today: number;
   revenue: number;
+  signups_last_24h: number;
 }
 
 // ── Users ──

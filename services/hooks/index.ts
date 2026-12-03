@@ -55,6 +55,7 @@ export {
   useUpdateSubscriptions,
   useAdminStats,
   useAdminUsers,
+  useAdminUser,
 } from "./admin";
 export type {
   UseAdminLoginResult,
@@ -68,6 +69,7 @@ export type {
   UseUpdateSubscriptionsResult,
   UseAdminStatsResult,
   UseAdminUsersResult,
+  UseAdminUserResult,
 } from "./admin";
 
 export {

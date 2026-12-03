@@ -55,6 +55,10 @@ export async function getAllUsers(): Promise<AdminUser[]> {
   return adminGet<AdminUser[]>(`${ADMIN}/users/all`);
 }
 
+export async function getUserByEmail(email: string): Promise<AdminUser> {
+  return adminGet<AdminUser>(`${ADMIN}/users/${encodeURIComponent(email)}`);
+}
+
 export async function getRequests(params?: { start_date?: string; end_date?: string }): Promise<unknown> {
   const query: Record<string, string> = {};
   if (params?.start_date) query.start_date = params.start_date;
@@ -170,6 +174,7 @@ export const adminApi = {
   getStats,
   getUsers,
   getAllUsers,
+  getUserByEmail,
   getRequests,
   updateUserPlan,
   sendEmail,
