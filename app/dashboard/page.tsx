@@ -114,7 +114,7 @@ export default function DashboardHomePage() {
 
           <form
             onSubmit={onSubmit}
-            className="mx-auto mt-8 flex max-w-2xl items-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 shadow-[0_18px_50px_-24px_rgba(102,66,182,0.25)] transition focus-within:border-[#8D69F3]/55 focus-within:shadow-[0_20px_55px_-20px_rgba(102,66,182,0.45)] focus-within:ring-2 focus-within:ring-[#8D69F3]/15"
+            className="mx-auto mt-8 flex max-w-2xl items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 shadow-[0_18px_50px_-24px_rgba(102,66,182,0.25)] transition focus-within:border-[#8D69F3]/55 focus-within:shadow-[0_20px_55px_-20px_rgba(102,66,182,0.45)] focus-within:ring-2 focus-within:ring-[#8D69F3]/15"
           >
             <input
               value={draft}
@@ -124,7 +124,7 @@ export default function DashboardHomePage() {
             />
             <button
               type="submit"
-              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-[#8D69F3] to-[#6642B6] text-white shadow-sm transition hover:shadow-md active:scale-95"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[#8D69F3] to-[#6642B6] text-white shadow-sm transition hover:shadow-md active:scale-95"
               aria-label="Start study"
             >
               <Plus strokeWidth={2.5} className="size-5" aria-hidden />

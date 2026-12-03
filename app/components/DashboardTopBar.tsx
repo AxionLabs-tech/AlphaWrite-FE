@@ -1,13 +1,16 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
+  Bell,
+  ChevronDown,
   Coins,
   Flame,
   HelpCircle,
+  History,
   Mail,
-  SlidersHorizontal,
   Sparkles,
   UserRound,
   Settings,
@@ -111,8 +114,19 @@ export function DashboardTopBar() {
     auth?.user?.email?.split("@")[0] ||
     "Profile";
 
+  const avatarUrl = auth?.user?.image;
+  const avatarInitial = (name[0] || "A").toUpperCase();
+
   return (
     <div className="flex items-center gap-2 sm:gap-2.5">
+      <Link
+        href="/dashboard/history"
+        aria-label="Recent activity"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm ring-1 ring-slate-200/90 transition hover:bg-slate-50 active:scale-[0.98]"
+      >
+        <History className="size-[18px]" strokeWidth={2.2} aria-hidden />
+      </Link>
+
       <StatPill
         label="Study streak"
         value={streak}
@@ -123,6 +137,7 @@ export function DashboardTopBar() {
           />
         }
       />
+
       <StatPill
         label="Coins"
         value={coins}
@@ -131,16 +146,31 @@ export function DashboardTopBar() {
         }
       />
 
+      <button
+        type="button"
+        aria-label="Notifications"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm ring-1 ring-slate-200/90 transition hover:bg-slate-50 active:scale-[0.98]"
+      >
+        <Bell className="size-[18px]" strokeWidth={2.2} aria-hidden />
+      </button>
+
       <div className="relative" ref={menuRef}>
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
-          className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-white text-slate-700 shadow-sm ring-1 ring-slate-200/90 transition hover:bg-slate-50 active:scale-[0.98]"
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white pl-1 pr-2 text-slate-700 shadow-sm ring-1 ring-slate-200/90 transition hover:bg-slate-50 active:scale-[0.98]"
           aria-label="Open menu"
           aria-expanded={menuOpen}
           aria-haspopup="menu"
         >
-          <SlidersHorizontal className="size-5" strokeWidth={2.2} aria-hidden />
+          <span className="flex size-8 items-center justify-center overflow-hidden rounded-full bg-linear-to-br from-[#8D69F3] to-[#6642B6] text-sm font-bold text-white">
+            {avatarUrl ? (
+              <Image src={avatarUrl} alt="" width={32} height={32} className="size-full object-cover" />
+            ) : (
+              avatarInitial
+            )}
+          </span>
+          <ChevronDown className="size-4" strokeWidth={2.2} aria-hidden />
         </button>
 
         {menuOpen && (

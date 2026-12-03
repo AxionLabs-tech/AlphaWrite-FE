@@ -174,16 +174,7 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden py-5 pl-3.5 pr-4">
-      <Link
-        href="/dashboard"
-        onClick={onClose}
-        className="rounded-lg py-1 pl-0.5 transition hover:opacity-90"
-        aria-label="Alpha Writes home"
-      >
-        <BrandLogo size="md" variant="light" />
-      </Link>
-
-      <nav className="mt-6 flex min-h-0 flex-1 flex-col gap-6 overflow-hidden" aria-label="Dashboard">
+      <nav className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden" aria-label="Dashboard">
         <div>
           <p className="mb-3 pl-1 text-[11px] font-bold uppercase tracking-wide text-slate-400">
             General
@@ -338,9 +329,9 @@ export default function DashboardShell({
           <Sidebar onClose={() => setSidebarOpen(false)} />
         </aside>
 
-        <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-white lg:rounded-3xl lg:shadow-[0_8px_40px_-16px_rgba(15,23,42,0.12)]">
-          <div className="flex shrink-0 items-center gap-3 px-4 py-3 lg:px-6 lg:py-3.5">
-            <div className="flex items-center gap-2 lg:hidden">
+        <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-transparent">
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-3 px-4 py-3 lg:px-6 lg:py-3.5">
+            <div className="pointer-events-auto flex items-center gap-2 lg:hidden">
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
@@ -352,7 +343,9 @@ export default function DashboardShell({
               <BrandLogo size="sm" variant="light" />
             </div>
             <div className="min-w-0 flex-1" aria-hidden />
-            <DashboardTopBar />
+            <div className="pointer-events-auto">
+              <DashboardTopBar />
+            </div>
           </div>
           <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
         </div>
