@@ -143,7 +143,7 @@ export default function Footer() {
                 ),
               },
               {
-                href: "mailto:info@alphawrite.ai",
+                href: "mailto:alphawriteai@gmail.com",
                 label: "Email",
                 icon: (
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">

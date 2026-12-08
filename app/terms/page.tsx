@@ -51,10 +51,10 @@ export default function TermsOfService() {
                     For inquiries or support, please reach out to us via email
                     at{" "}
                     <a
-                      href="mailto:info@alphawrite.ai"
+                      href="mailto:alphawriteai@gmail.com"
                       className="text-[#8B5CF6] hover:underline"
                     >
-                      info@alphawrite.ai
+                      alphawriteai@gmail.com
                     </a>
                   </p>
                   <p>
@@ -70,7 +70,7 @@ export default function TermsOfService() {
                     When we make changes to our Services or these Terms, we will
                     notify you in advance. Updates to these Terms take effect
                     when we publish them on our Site or send you notification via
-                    email to info@alphawrite.ai. Your continued use of the
+                    email to alphawriteai@gmail.com. Your continued use of the
                     Services following the effective date of any modifications
                     constitutes acceptance of the updated Terms.
                   </p>
@@ -396,10 +396,10 @@ export default function TermsOfService() {
                     Marks other than as set out in this section or elsewhere in
                     our Legal Terms, please address your request to:{" "}
                     <a
-                      href="mailto:info@alphawrite.ai"
+                      href="mailto:alphawriteai@gmail.com"
                       className="text-[#8B5CF6] hover:underline"
                     >
-                      info@alphawrite.ai
+                      alphawriteai@gmail.com
                     </a>
                     . If we ever grant you the permission to post, reproduce, or
                     publicly display any part of our Services or Content, you
@@ -697,10 +697,10 @@ export default function TermsOfService() {
                     time. For assistance or concerns about our Services, please
                     contact us at{" "}
                     <a
-                      href="mailto:info@alphawrite.ai"
+                      href="mailto:alphawriteai@gmail.com"
                       className="text-[#8B5CF6] hover:underline"
                     >
-                      info@alphawrite.ai
+                      alphawriteai@gmail.com
                     </a>
                     .
                   </p>
@@ -1700,10 +1700,10 @@ export default function TermsOfService() {
                   <p className="font-semibold">Axionlabs Limited</p>
                   <p>
                     <a
-                      href="mailto:info@alphawrite.ai"
+                      href="mailto:alphawriteai@gmail.com"
                       className="text-[#8B5CF6] hover:underline"
                     >
-                      info@alphawrite.ai
+                      alphawriteai@gmail.com
                     </a>
                   </p>
                   <p>London</p>

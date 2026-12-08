@@ -1084,10 +1084,10 @@ export default function PrivacyPolicy() {
                     If you have questions or comments about your privacy rights,
                     you may email us at{" "}
                     <a
-                      href="mailto:info@alphawrite.ai"
+                      href="mailto:alphawriteai@gmail.com"
                       className="text-[#8B5CF6] hover:underline"
                     >
-                      info@alphawrite.ai
+                      alphawriteai@gmail.com
                     </a>
                     .
                   </p>
@@ -1374,10 +1374,10 @@ export default function PrivacyPolicy() {
                     If you have questions or comments about this Policy, you may
                     email us at{" "}
                     <a
-                      href="mailto:info@alphawrite.ai"
+                      href="mailto:alphawriteai@gmail.com"
                       className="text-[#8B5CF6] hover:underline"
                     >
-                      info@alphawrite.ai
+                      alphawriteai@gmail.com
                     </a>{" "}
                     or contact us by post at:
                   </p>
@@ -1406,10 +1406,10 @@ export default function PrivacyPolicy() {
                   information, please fill out and submit a data subject access
                   request by contacting us at{" "}
                   <a
-                    href="mailto:info@alphawrite.ai"
+                    href="mailto:alphawriteai@gmail.com"
                     className="text-[#8B5CF6] hover:underline"
                   >
-                    info@alphawrite.ai
+                    alphawriteai@gmail.com
                   </a>
                   .
                 </p>
