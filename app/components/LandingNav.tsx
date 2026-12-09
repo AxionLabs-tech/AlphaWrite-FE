@@ -24,7 +24,7 @@ function UserNavPillSkeleton() {
 const navLinks = [
   { href: "/blog", label: "Blog" },
   { href: "/#pricing", label: "Pricing" },
-  { href: "https://discord.gg/alphawrite", label: "Discord", external: true },
+  { href: "https://discord.gg/NbfqDTCTu", label: "Discord", external: true },
 ];
 
 function truncateEmail(email: string, maxLength = 20) {
