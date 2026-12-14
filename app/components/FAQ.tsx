@@ -2,116 +2,136 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Reveal, StaggerGroup, StaggerItem } from "./motion/Reveal";
 
 const faqs = [
   {
     question: "What is AlphaWrite?",
     answer:
-      "AlphaWrite is an AI-powered writing platform that includes both an AI Humanizer and an AI Detector. The Humanizer rewrites AI-generated text so it reads naturally and bypasses major AI detection tools, while the Detector scans text against multiple platforms in one click.",
+      "An AI writing platform with three tools: a Humanizer that rewrites stiff, AI-sounding text into natural writing, an AI Detector that checks text against six detectors at once, and a Writing Assistant.",
   },
   {
-    question: "How does the AI Humanizer work?",
+    question: "How does the Humanizer work?",
     answer:
-      "Our Humanizer analyzes your AI-generated content and intelligently rewrites it to match natural human writing patterns. It preserves your original meaning and tone while adjusting sentence structure, vocabulary, and flow so the output reads authentically and passes AI detection checks.",
+      "Paste or upload your text, pick a tone, and it rewrites sentence structure and word choice while keeping your meaning. Compare versions and keep the one you like.",
   },
   {
-    question: "Which AI detectors does AlphaWrite bypass?",
+    question: "How accurate is the AI Detector?",
     answer:
-      "AlphaWrite is designed to bypass all major AI detection platforms, including Turnitin, GPTZero, Originality.ai, Copyleaks, and more. Our multi-detector feature lets you check your text against several detectors simultaneously to ensure confidence in your results.",
+      "AI detectors are not always reliable and can give different results for the same text. Use the scores as a guide, not as proof.",
   },
   {
-    question: "Is the humanized content plagiarism-free?",
+    question: "What happens to my text?",
     answer:
-      "Yes. AlphaWrite doesn't simply copy or paraphrase from existing sources — it generates unique rewrites of your content. The output is original text that maintains your intended meaning while being both plagiarism-free and undetectable by AI detectors.",
+      "Your text is never used to train AI models and you can delete it anytime. See our privacy policy for details.",
   },
   {
-    question: "Do you offer a free plan?",
+    question: "Can I cancel anytime?",
     answer:
-      "AlphaWrite is a subscription-only service. Pick a plan on our pricing page to get started — you can cancel anytime.",
-  },
-  {
-    question: "What happens if I exceed my plan's word limit?",
-    answer:
-      "If you reach your plan's word or request limit, you can upgrade to a higher tier at any time for increased capacity. Your existing content and settings are preserved when you switch plans. You can also cancel or change your plan at any time.",
+      "Yes. Every plan can be cancelled anytime, and you keep access until the end of the period.",
   },
 ];
 
 export default function FAQ() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-
-  const toggle = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
-      <div className="mx-auto max-w-3xl">
-        {/* Header */}
-        <div className="text-center">
-          <span className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#8B5CF6]">
+    <section id="faq" className="mx-auto max-w-[1200px] px-6 py-24">
+      <div className="flex flex-wrap items-start gap-10">
+        {/* Left: header */}
+        <Reveal className="flex min-w-0 flex-1 basis-[300px] flex-col gap-3.5">
+          <span className="inline-flex w-fit items-center rounded-full border border-line bg-white px-3 py-[5px] text-[12px] font-bold text-ink">
             FAQ
           </span>
-          <h2 className="mt-4 text-balance text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.05] tracking-[-0.02em] text-slate-900">
-            Frequently asked questions.
+          <h2 className="m-0 font-serif text-[clamp(1.75rem,4.5vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
+            Questions,{" "}
+            <span className="italic" style={{ color: "#6642b6" }}>
+              answered.
+            </span>
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-slate-600">
-            Everything you need to know about AlphaWrite. Can&apos;t find the
-            answer you&apos;re looking for? Reach out to our support team.
+          <p className="m-0 text-[15px] text-ink-muted">
+            Still curious?{" "}
+            <a
+              href="mailto:alphawriteai@gmail.com"
+              className="font-semibold text-brand hover:text-brand-deep"
+            >
+              Email us
+            </a>
+            .
           </p>
-        </div>
+        </Reveal>
 
-        {/* Soft card rows */}
-        <div className="mt-14 space-y-3">
+        {/* Right: accordion */}
+        <StaggerGroup
+          className="flex min-w-0 flex-[2_1_520px] flex-col gap-2.5"
+          staggerChildren={0.06}
+        >
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
+            const num = String(index + 1).padStart(2, "0");
             return (
-              <div
+              <StaggerItem
                 key={index}
-                className={`group rounded-2xl bg-white transition-shadow duration-300 ${
-                  isOpen
-                    ? "shadow-[0_0_0_1px_rgba(139,92,246,0.18),0_1px_0_0_rgba(255,255,255,0.8)_inset,0_18px_38px_-18px_rgba(139,92,246,0.25),0_4px_8px_-4px_rgba(15,23,42,0.06)]"
-                    : "shadow-[0_0_0_1px_rgba(15,23,42,0.04),0_1px_0_0_rgba(255,255,255,0.8)_inset,0_8px_24px_-12px_rgba(15,23,42,0.12),0_2px_4px_-2px_rgba(15,23,42,0.04)] hover:shadow-[0_0_0_1px_rgba(139,92,246,0.12),0_1px_0_0_rgba(255,255,255,0.8)_inset,0_14px_30px_-14px_rgba(15,23,42,0.16),0_4px_8px_-4px_rgba(15,23,42,0.06)]"
-                }`}
+                className="rounded-[18px] border bg-white px-5"
+                style={{
+                  borderColor: isOpen ? "#c9bdf0" : "#e2dbf7",
+                  boxShadow: isOpen
+                    ? "0 6px 20px rgba(26,18,51,0.06)"
+                    : "none",
+                }}
               >
                 <button
                   type="button"
-                  onClick={() => toggle(index)}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+                  onClick={() =>
+                    setOpenIndex(isOpen ? null : index)
+                  }
+                  aria-expanded={isOpen}
+                  className="flex w-full cursor-pointer items-center gap-4 py-[18px] text-left"
                 >
-                  <span className="text-[15px] font-semibold tracking-tight text-slate-900 sm:text-base">
+                  <span className="text-[13px] font-bold text-ink-muted">
+                    {num}
+                  </span>
+                  <span className="flex-1 text-[17px] font-bold text-ink">
                     {faq.question}
                   </span>
                   <span
-                    className={`flex size-9 shrink-0 items-center justify-center rounded-xl transition-all duration-300 ${
-                      isOpen
-                        ? "bg-gradient-to-br from-[#8B5CF6] to-violet-600 text-white shadow-md shadow-violet-500/40"
-                        : "bg-violet-50 text-[#8B5CF6] group-hover:bg-violet-100"
-                    }`}
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full transition-all duration-200"
+                    style={{
+                      background: isOpen ? "#1a1233" : "#f3effd",
+                      color: isOpen ? "#ffffff" : "#6642b6",
+                      transform: isOpen ? "rotate(180deg)" : "none",
+                    }}
                   >
                     <ChevronDown
-                      className={`size-4 transition-transform duration-300 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                      strokeWidth={2.5}
+                      className="size-[18px]"
+                      strokeWidth={2.4}
                       aria-hidden
                     />
                   </span>
                 </button>
-                <div
-                  className={`grid transition-[grid-template-rows] duration-300 ${
-                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <p className="px-6 pb-5 text-[14.5px] leading-relaxed text-slate-600">
-                      {faq.answer}
-                    </p>
-                  </div>
-                </div>
-              </div>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{
+                        duration: 0.3,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="overflow-hidden"
+                    >
+                      <p className="m-0 mb-5 ml-9 text-[15px] leading-[23px] text-ink-muted">
+                        {faq.answer}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGroup>
       </div>
     </section>
   );

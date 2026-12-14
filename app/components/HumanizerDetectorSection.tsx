@@ -3,21 +3,19 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { BarChart3, Zap, Check, Copy, ArrowUp, ClipboardPaste, DollarSign, AlertTriangle, Upload, Clock, ShieldCheck, Sparkles, ArrowUpRight } from "lucide-react";
+import { BarChart3, Zap, Check, Copy, ClipboardPaste, AlertTriangle, ShieldCheck, ArrowUpRight } from "lucide-react";
 import { useDetectAi, useParaphrase } from "@/services/hooks";
 import type { DetectAiResponse } from "@/services/dtos/ai";
 import { getDetectionProbabilities, isDetectionAIGenerated } from "@/services/detection";
 import { ApiError } from "@/services/apiClient";
 import { useDemoText } from "@/app/context/DemoContext";
 import { useAuthModal } from "@/app/context/AuthModalContext";
-import { useHistoryModal } from "@/app/context/HistoryModalContext";
 import { useAuthOptional, useIsSubscribed } from "@/services/hooks";
 import { toast } from "sonner";
 
 export default function HumanizerDetectorSection() {
   const { demoText, setDemoText } = useDemoText();
   const { openAuthModal } = useAuthModal();
-  const { openHistoryModal } = useHistoryModal();
   const auth = useAuthOptional();
   const isSubscribed = useIsSubscribed();
   const isPaywallLocked = !!auth?.isAuthenticated && !isSubscribed;
@@ -51,7 +49,7 @@ export default function HumanizerDetectorSection() {
       return;
     }
     if (isPaywallLocked) {
-      router.push("/#pricing");
+      setInsufficientCredits(true);
       return;
     }
     setHumanizedResult(null);
@@ -79,7 +77,7 @@ export default function HumanizerDetectorSection() {
       return;
     }
     if (isPaywallLocked) {
-      router.push("/#pricing");
+      setInsufficientCredits(true);
       return;
     }
     setDetectionResult(null);
@@ -169,175 +167,250 @@ export default function HumanizerDetectorSection() {
   }, [demoText, setDemoText]);
 
   return (
-    <section id="humanizer" className="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8">
-      <div className="overflow-hidden rounded-3xl border border-slate-200/60 bg-white/80 shadow-xl shadow-slate-200/50 backdrop-blur-sm sm:rounded-[1.75rem]">
-        <div className="flex flex-col gap-4 border-b border-slate-100 bg-slate-50/50 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-4">
-          <div className="flex items-center gap-2">
-            <span className="size-2 rounded-full bg-[#8B5CF6]" aria-hidden />
-            <span className="text-sm font-semibold text-slate-700 sm:text-base">AI Humanizer & Detector</span>
+    <section id="humanizer" className="mx-auto max-w-[1180px] px-4 pt-10 pb-24 sm:px-6 sm:pt-14 lg:px-6">
+      <div
+        className="v3-drift rounded-[32px] p-7 sm:p-10"
+        style={{
+          background:
+            "linear-gradient(135deg, #b9a3fa 0%, #efe9ff 50%, #f7dfb0 100%)",
+        }}
+      >
+      <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_20px_50px_rgba(26,18,51,0.12)]">
+        {/* Window chrome */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3"
+          style={{ borderColor: "#efeaff" }}
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="size-2.5 rounded-full" style={{ background: "#e2dbf7" }} aria-hidden />
+            <span className="size-2.5 rounded-full" style={{ background: "#e2dbf7" }} aria-hidden />
+            <span className="size-2.5 rounded-full" style={{ background: "#e2dbf7" }} aria-hidden />
+            <span className="ml-2 text-[13px] font-semibold text-ink-muted">
+              AI Humanizer &amp; Detector
+            </span>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="flex rounded-full border border-slate-200/80 bg-white p-1 shadow-sm" role="tablist">
-              {(["humanizer", "detector"] as const).map((m) => (
+          <div
+            role="tablist"
+            aria-label="Tools"
+            className="flex flex-wrap gap-1.5"
+          >
+            {(["humanizer", "detector"] as const).map((m) => {
+              const active = mode === m;
+              return (
                 <button
                   key={m}
                   type="button"
                   role="tab"
-                  aria-selected={mode === m}
+                  aria-selected={active}
                   onClick={() => setMode(m)}
-                  className={`rounded-full px-4 py-2.5 text-xs font-semibold transition-all duration-200 sm:text-sm ${
-                    mode === m
-                      ? "bg-[#8B5CF6] text-white shadow-sm"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"
-                  }`}
+                  className="cursor-pointer rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition"
+                  style={
+                    active
+                      ? { background: "#7955cb", borderColor: "#7955cb", color: "#ffffff" }
+                      : { background: "#ffffff", borderColor: "#e2dbf7", color: "#1a1233" }
+                  }
                 >
                   {m === "humanizer" ? "AI Humanizer" : "AI Detector"}
                 </button>
-              ))}
-              <button
-                type="button"
-                onClick={handleOpenWritingAssistant}
-                className="group flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold text-slate-600 transition-all duration-200 hover:bg-slate-50 hover:text-[#8B5CF6] sm:text-sm"
-                aria-label="Open Writing Assistant"
-              >
-                <Sparkles className="size-3.5" aria-hidden />
-                <span>Writing Assistant</span>
-                <ArrowUpRight
-                  className="size-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
-                  aria-hidden
-                />
-              </button>
-            </div>
-            {auth?.isAuthenticated && (
-              <button
-                type="button"
-                onClick={openHistoryModal}
-                className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-2.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-800 sm:text-sm"
-                aria-label="View history"
-              >
-                <Clock className="size-4" aria-hidden />
-                <span className="hidden sm:inline">History</span>
-              </button>
-            )}
+              );
+            })}
+            <button
+              type="button"
+              onClick={handleOpenWritingAssistant}
+              className="inline-flex items-center gap-1 rounded-full border bg-white px-3.5 py-1.5 text-[12px] font-medium text-ink transition hover:bg-surface-raised"
+              style={{ borderColor: "#e2dbf7" }}
+              aria-label="Open Writing Assistant"
+            >
+              <span>Writing Assistant</span>
+              <ArrowUpRight className="size-3.5" aria-hidden />
+            </button>
           </div>
         </div>
 
-        <div className="p-6 sm:p-8 lg:p-10">
-          <div className="relative min-h-[280px] sm:min-h-[320px]">
-            <textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Paste your AI-generated text here... ✨ Pro tip: The more text you provide, the better our humanization algorithm can work its magic!"
-              rows={14}
-              className="min-h-[280px] w-full resize-y rounded-2xl border border-slate-200/80 bg-slate-50/50 px-4 py-4 pr-20 text-sm text-slate-800 placeholder:text-slate-400 transition-all duration-200 focus:border-[#8B5CF6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/20 sm:min-h-[320px] sm:px-5 sm:py-5 sm:pr-24 sm:text-base"
-            />
-            {text === "" && (
-              <div className="absolute inset-0 flex items-center justify-center rounded-2xl pointer-events-none">
-                <div className="pointer-events-auto flex items-center gap-3 rounded-xl border border-[#8B5CF6]/40 bg-white px-4 py-3 shadow-sm">
-                  <button
-                    type="button"
-                    onClick={handlePaste}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#8B5CF6] transition hover:text-violet-700"
-                  >
-                    <ClipboardPaste className="size-4" aria-hidden />
-                    Paste text
-                  </button>
-                  <span className="h-4 w-px bg-slate-200" aria-hidden />
-                  <button
-                    type="button"
-                    onClick={handleUploadClick}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#8B5CF6] transition hover:text-violet-700"
-                  >
-                    <Upload className="size-4" aria-hidden />
-                    Upload file
-                  </button>
-                </div>
-              </div>
-            )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".txt,.text,text/plain"
-              onChange={handleFileChange}
-              className="sr-only"
-              aria-hidden
-            />
-            <span className="absolute bottom-4 right-4 rounded-lg border border-slate-200/80 bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-500 shadow-sm sm:bottom-5 sm:right-5">
-              {wordCount} words
-            </span>
+        {/* Body */}
+        <div className="flex flex-col gap-6 p-7 sm:p-9">
+          {/* Title + description */}
+          <div className="flex flex-col gap-2 font-poppins">
+            <h2 className="m-0 text-[24px] font-semibold tracking-[-0.01em] text-ink">
+              Paste AI text. Get human writing.
+            </h2>
+            <label
+              htmlFor="draftbox"
+              className="max-w-[640px] text-[14px] leading-[22px] text-ink-muted"
+            >
+              Drop in anything from ChatGPT, Claude or Gemini and humanize it
+              in one click. Want your AI score too? Run a free check anytime.
+            </label>
           </div>
 
+          {/* Textarea */}
+          <textarea
+            id="draftbox"
+            value={text}
+            onChange={(e) => {
+              const next = e.target.value;
+              setText(next);
+              if (insufficientCredits) setInsufficientCredits(false);
+            }}
+            placeholder="Paste your AI-generated text here…"
+            rows={7}
+            className="min-h-[200px] w-full resize-none rounded-[14px] border p-5 text-[15px] leading-7 text-ink placeholder:text-ink-muted/60 transition focus:outline-none focus:ring-2 focus:ring-brand/20"
+            style={{
+              borderColor: "#e2dbf7",
+              background: "#fcfbff",
+            }}
+          />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".txt,.text,text/plain"
+            onChange={handleFileChange}
+            className="sr-only"
+            aria-hidden
+          />
+
           {(humanizeError || detectError) && (
-            <div className="mt-4 rounded-2xl border border-red-200/80 bg-red-50/80 px-4 py-3 text-sm text-red-800">
+            <div className="rounded-2xl border border-red-200/80 bg-red-50/80 px-4 py-3 text-sm text-red-800">
               {mode === "humanizer" ? humanizeError : detectError}
             </div>
           )}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/30 px-4 py-3.5 shadow-sm transition-colors duration-200 sm:px-5">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="flex items-center gap-2 text-sm font-medium text-slate-600">
-                <span className="size-2 rounded-full bg-[#8B5CF6]" aria-hidden />
+
+          {/* Bottom action bar */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+            <div className="flex flex-wrap gap-2.5">
+              <span
+                className="inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-medium text-ink"
+                style={{ borderColor: "#e2dbf7" }}
+              >
+                <span className="size-1.5 rounded-full bg-ink" aria-hidden />
                 {wordCount} words
               </span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-violet-50/80 px-3 py-1.5 text-xs font-medium text-[#8B5CF6]">
-                <BarChart3 className="size-3.5" aria-hidden />
+              <span
+                className="inline-flex items-center rounded-full border px-3.5 py-2 text-[12px] font-medium"
+                style={{
+                  borderColor: "#e2dbf7",
+                  background: "#f3effd",
+                  color: "#6642b6",
+                }}
+              >
                 Detection: {detectionUsed}/1000
               </span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100/80 px-3 py-1.5 text-xs font-medium text-slate-600">
-                <Zap className="size-3.5" aria-hidden />
+              <span
+                className="inline-flex items-center rounded-full border px-3.5 py-2 text-[12px] font-medium text-ink"
+                style={{ borderColor: "#e2dbf7" }}
+              >
                 Humanize: {humanizeUsed}/250
               </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              {isPaywallLocked ? (
-                <button
-                  type="button"
-                  onClick={() => router.push("/#pricing")}
-                  className="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-[#8B5CF6] to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/30 transition-all duration-200 hover:opacity-95 hover:shadow-xl hover:shadow-violet-500/25"
+              {insufficientCredits && text.trim() && (
+                <span
+                  className="inline-flex items-center rounded-full border px-3.5 py-2 text-[12px] font-medium"
+                  style={{
+                    borderColor: "#fecaca",
+                    background: "#fef2f2",
+                    color: "#b91c1c",
+                  }}
                 >
-                  <ArrowUp className="size-4" aria-hidden />
-                  Subscribe to continue
-                </button>
-              ) : mode === "humanizer" ? (
+                  Not enough credits
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handlePaste}
+                className="rounded-full border bg-white px-[18px] py-3 text-[14px] font-medium text-ink transition hover:bg-surface-raised"
+                style={{ borderColor: "#d9d0f5" }}
+              >
+                Paste text
+              </button>
+              {mode === "humanizer" ? (
                 <button
                   type="button"
                   onClick={handleHumanize}
-                  disabled={isHumanizing}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/30 transition-all duration-200 hover:bg-violet-600 hover:shadow-xl hover:shadow-violet-500/25 disabled:opacity-70"
+                  disabled={isHumanizing || insufficientCredits}
+                  className="inline-flex items-center gap-2 rounded-full bg-ink py-1.5 pl-1.5 pr-5 text-[14px] font-medium text-white transition hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ink"
                 >
-                  {isHumanizing ? (
-                    <>
-                      <span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden />
-                      Humanizing…
-                    </>
-                  ) : (
-                    <>
-                      <Zap className="size-4" aria-hidden />
-                      Humanize AI Writing
-                    </>
-                  )}
+                  <span
+                    className="flex size-8 items-center justify-center rounded-full"
+                    style={{ background: "#a88cf7" }}
+                    aria-hidden
+                  >
+                    {isHumanizing ? (
+                      <span
+                        className="size-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"
+                        aria-hidden
+                      />
+                    ) : (
+                      <Zap
+                        className="size-4 text-white"
+                        strokeWidth={2.5}
+                      />
+                    )}
+                  </span>
+                  {isHumanizing ? "Humanizing…" : "Humanize AI Writing"}
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handleDetect}
-                  disabled={isDetecting}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-500/30 transition-all duration-200 hover:bg-violet-600 hover:shadow-xl hover:shadow-violet-500/25 disabled:opacity-70"
+                  disabled={isDetecting || insufficientCredits}
+                  className="inline-flex items-center gap-2 rounded-full bg-ink py-1.5 pl-1.5 pr-5 text-[14px] font-medium text-white transition hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-ink"
                 >
-                  {isDetecting ? (
-                    <>
-                      <span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden />
-                      Analyzing…
-                    </>
-                  ) : (
-                    <>
-                      <BarChart3 className="size-4" aria-hidden />
-                      Detect AI Writing
-                    </>
-                  )}
+                  <span
+                    className="flex size-8 items-center justify-center rounded-full"
+                    style={{ background: "#a88cf7" }}
+                    aria-hidden
+                  >
+                    {isDetecting ? (
+                      <span
+                        className="size-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"
+                        aria-hidden
+                      />
+                    ) : (
+                      <BarChart3
+                        className="size-4 text-white"
+                        strokeWidth={2.5}
+                      />
+                    )}
+                  </span>
+                  {isDetecting ? "Analyzing…" : "Detect AI Writing"}
                 </button>
               )}
             </div>
           </div>
+
+          {/* Insufficient credits callout */}
+          {insufficientCredits && text.trim() && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border px-6 py-5"
+              style={{
+                borderColor: "#e2dbf7",
+                background: "#f3effd",
+              }}
+              role="status"
+            >
+              <div>
+                <p className="m-0 text-[15px] font-extrabold text-ink">
+                  Insufficient Credits
+                </p>
+                <p className="m-0 mt-1 text-[14px] text-ink-muted">
+                  {isPaywallLocked
+                    ? "Subscribe to a plan to start humanizing and detecting AI text."
+                    : `You need ${Math.max(humanizeUsed, 1)} more credits for this request.`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => router.push("/#pricing")}
+                className="rounded-full bg-ink px-6 py-3 text-[14px] font-bold text-white transition hover:bg-ink/90"
+              >
+                Upgrade to Pro
+              </button>
+            </motion.div>
+          )}
 
           {(isHumanizing || isDetecting) && (
             <motion.div
@@ -352,7 +425,7 @@ export default function HumanizerDetectorSection() {
                   <circle cx="18" cy="18" r="14" stroke="url(#spinner-grad)" strokeWidth="4" strokeLinecap="round" strokeDasharray="60 28" />
                   <defs>
                     <linearGradient id="spinner-grad" x1="0" y1="0" x2="36" y2="36">
-                      <stop stopColor="#8B5CF6" />
+                      <stop stopColor="#7955cb" />
                       <stop offset="1" stopColor="#3b82f6" />
                     </linearGradient>
                   </defs>
@@ -369,31 +442,6 @@ export default function HumanizerDetectorSection() {
 
           {mode === "humanizer" && showResult && (
             <div ref={resultRef} className="mt-8 animate-result-in">
-              {insufficientCredits && (
-                <motion.div
-                  className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-200/60 bg-linear-to-r from-orange-50 to-amber-50/50 px-6 py-5"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-10 items-center justify-center rounded-2xl bg-linear-to-br from-orange-400 to-red-500 text-white shadow-lg shadow-orange-500/20">
-                      <DollarSign className="size-5" aria-hidden />
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-slate-900">Insufficient Credits</p>
-                      <p className="text-xs text-slate-500">You need 30 more credits for this request.</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-2 rounded-xl bg-linear-to-r from-orange-500 to-red-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-orange-500/25 transition hover:shadow-xl"
-                  >
-                    Upgrade to Pro
-                    <ArrowUp className="size-4" aria-hidden />
-                  </button>
-                </motion.div>
-              )}
-
               {/* Success banner */}
               <motion.div
                 className="relative overflow-hidden rounded-2xl bg-linear-to-r from-emerald-50/80 via-white to-violet-50/60 px-6 py-6 ring-1 ring-slate-200/60 sm:px-8 sm:py-7"
@@ -442,7 +490,7 @@ export default function HumanizerDetectorSection() {
                     <div className="flex items-center gap-1 rounded-b-lg bg-slate-50 px-4 py-1">
                       <span className="text-[10px] font-bold uppercase tracking-widest text-red-400">Before</span>
                       <span className="mx-2 text-slate-300">&rarr;</span>
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#8B5CF6]">After</span>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-brand">After</span>
                     </div>
                   </div>
                 </motion.div>
@@ -475,7 +523,7 @@ export default function HumanizerDetectorSection() {
                   >
                     <div className="px-6 pt-8 sm:px-8">
                       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#8B5CF6]">Humanized</p>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-brand">Humanized</p>
                         {versionsCount > 1 && (
                           <div className="flex items-center gap-1 rounded-full bg-slate-100/80 p-0.5">
                             {Array.from({ length: versionsCount }).map((_, i) => (
@@ -539,11 +587,11 @@ export default function HumanizerDetectorSection() {
               <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl shadow-slate-200/40 ring-1 ring-slate-200/50">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-linear-to-b from-slate-50/90 to-white px-5 py-4 backdrop-blur-sm sm:px-6">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-xl bg-[#8B5CF6]/10 text-[#8B5CF6]">
+                    <span className="flex size-9 items-center justify-center rounded-xl bg-brand/10 text-brand">
                       <BarChart3 className="size-5" aria-hidden />
                     </span>
                     <h3 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">Detection Results</h3>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#8B5CF6] px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-white shadow-sm shadow-violet-500/25">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-white shadow-sm shadow-violet-500/25">
                       <Zap className="size-3.5" aria-hidden />
                       Analyzed
                     </span>
@@ -686,7 +734,7 @@ export default function HumanizerDetectorSection() {
                       <button
                         type="button"
                         onClick={() => setMode("humanizer")}
-                        className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#8B5CF6] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/30 transition-all duration-200 hover:bg-violet-600 hover:shadow-xl hover:shadow-violet-500/25"
+                        className="mt-3 inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-500/30 transition-all duration-200 hover:bg-brand-deep hover:shadow-xl hover:shadow-violet-500/25"
                       >
                         <Zap className="size-4" aria-hidden />
                         Humanize This Text
@@ -709,6 +757,7 @@ export default function HumanizerDetectorSection() {
           )}
 
         </div>
+      </div>
       </div>
     </section>
   );

@@ -1,52 +1,54 @@
-'use client';
+"use client";
 
-import Image from 'next/image';
+import Image from "next/image";
+import { Reveal } from "./motion/Reveal";
 
 const logos = [
-  { src: '/ply.svg', alt: 'Ply' },
-  { src: '/harvard.svg', alt: 'Harvard' },
-  { src: '/stanford.svg', alt: 'Stanford' },
-  { src: '/durham.svg', alt: 'Durham' },
+  { src: "/ply.svg", alt: "Ply" },
+  { src: "/harvard.svg", alt: "Harvard" },
+  { src: "/stanford.svg", alt: "Stanford" },
+  { src: "/durham.svg", alt: "Durham" },
 ];
 
 export default function TrustedByUniversities() {
   return (
     <section
-      className="mb-20 flex flex-col items-center px-4 sm:px-8 md:px-16 lg:px-48 mt-16 lg:mt-32 gap-8"
+      className="mx-auto flex max-w-[1200px] flex-col items-center gap-8 px-4 pt-4 pb-24 text-center sm:px-6"
       aria-labelledby="trusted-heading"
     >
       {/* Heading block */}
-      <div className="w-full text-center">
+      <Reveal className="w-full text-center">
         <h2
           id="trusted-heading"
-          className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight"
+          className="m-0 font-serif text-[clamp(1.75rem,4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink"
         >
-          Trusted by Students in Top
-          <br className="hidden sm:block" /> Universities
+          Trusted by students in{" "}
+          <span className="italic" style={{ color: "#6642b6" }}>
+            top universities
+          </span>
         </h2>
-        <p className="mt-2 text-gray-500 text-sm sm:text-base">
-          Join thousands of students leveling up
-          <br className="hidden sm:block" /> their academics worldwide.
+        <p className="mt-3 text-[15px] text-ink-muted sm:text-base">
+          Join thousands of students leveling up their academics worldwide.
         </p>
-      </div>
+      </Reveal>
 
       {/* Carousel container */}
       <div className="group relative w-full max-w-full overflow-hidden">
         {/* Left gradient edge */}
         <div
-          className="pointer-events-none absolute left-0 top-0 bottom-0 w-12 sm:w-16 z-10 bg-gradient-to-r from-white to-transparent"
+          className="pointer-events-none absolute left-0 top-0 bottom-0 z-10 w-12 bg-gradient-to-r from-[#fcfbff] to-transparent sm:w-16"
           aria-hidden
         />
         {/* Right gradient edge */}
         <div
-          className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 sm:w-16 z-10 bg-gradient-to-l from-white to-transparent"
+          className="pointer-events-none absolute right-0 top-0 bottom-0 z-10 w-12 bg-gradient-to-l from-[#fcfbff] to-transparent sm:w-16"
           aria-hidden
         />
 
         {/* Marquee strip: two identical sets for seamless -50% loop */}
         <div
-          className="flex items-center gap-12 sm:gap-16 md:gap-24 lg:gap-28 whitespace-nowrap will-change-transform group-hover:[animation-play-state:paused] animate-trusted-marquee"
-          style={{ width: 'max-content' }}
+          className="flex items-center gap-12 whitespace-nowrap will-change-transform animate-trusted-marquee group-hover:[animation-play-state:paused] sm:gap-16 md:gap-24 lg:gap-28"
+          style={{ width: "max-content" }}
         >
           {/* Set 1: full opacity */}
           {logos.map(({ src, alt }) => (
@@ -56,7 +58,7 @@ export default function TrustedByUniversities() {
                 alt={alt}
                 width={120}
                 height={48}
-                className="h-8 sm:h-10 md:h-12 w-auto object-contain"
+                className="h-8 w-auto object-contain sm:h-10 md:h-12"
               />
             </div>
           ))}
@@ -68,7 +70,7 @@ export default function TrustedByUniversities() {
                 alt=""
                 width={120}
                 height={48}
-                className="h-8 sm:h-10 md:h-12 w-auto object-contain"
+                className="h-8 w-auto object-contain sm:h-10 md:h-12"
               />
             </div>
           ))}

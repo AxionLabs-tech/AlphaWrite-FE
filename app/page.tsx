@@ -2,30 +2,28 @@ import LandingNav from "./components/LandingNav";
 import HeroSection from "./components/HeroSection";
 import AccountSummaryCard from "./components/AccountSummaryCard";
 import HumanizerDetectorSection from "./components/HumanizerDetectorSection";
+import TrustedByUniversities from "./components/Trusted";
 import HowItWorks from "./components/HowItWorks";
-
-import BeforeAfter from "./components/BeforeAfter";
+import Demo from "./components/Demo";
+import Features from "./components/Features";
 import Testimonials from "./components/Testimonials";
 import LandingPricing from "./components/LandingPricing";
 import FAQ from "./components/FAQ";
 import FinalCTA from "./components/FinalCTA";
 import Footer from "./components/Footer";
-import TrustedByUniversities from "./components/Trusted";
-import BypassDetectors from "./components/BypassDetectors";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#F7F5FF] text-slate-900">
+    <div className="min-h-screen bg-background text-ink">
       <LandingNav />
       <main>
         <HeroSection />
         <AccountSummaryCard />
         <HumanizerDetectorSection />
-        <BypassDetectors />
         <TrustedByUniversities />
         <HowItWorks />
-        <BeforeAfter />
-
+        <Demo />
+        <Features />
         <Testimonials />
         <LandingPricing />
         <FAQ />

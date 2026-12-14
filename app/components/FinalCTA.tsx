@@ -1,101 +1,139 @@
+"use client";
+
 import Link from "next/link";
-import { Sparkles, Check, ArrowRight } from "lucide-react";
+import { Sparkles } from "lucide-react";
+import { useDemoText, DEFAULT_DEMO_TEXT } from "@/app/context/DemoContext";
+import { Reveal } from "./motion/Reveal";
 
 export default function FinalCTA() {
+  const { setDemoText } = useDemoText();
+
+  const handleTryFree = () => {
+    setDemoText(DEFAULT_DEMO_TEXT);
+    const formSection = document.getElementById("humanizer");
+    if (formSection) {
+      formSection.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
-    <section id="cta" className="px-4 pb-32 pt-24 sm:px-6 sm:pb-40 lg:px-8">
-      <div className="mx-auto max-w-5xl">
-        <div className="relative">
-          {/* Hero violet card with radial light spot */}
+    <section
+      id="cta"
+      className="mx-auto max-w-[1200px] px-6 pb-20"
+    >
+      <Reveal
+        className="flex flex-wrap items-center gap-12 overflow-hidden rounded-[32px] p-10 sm:p-14"
+        style={{
+          background:
+            "linear-gradient(135deg, #8d69f3 0%, #6642b6 100%)",
+        }}
+      >
+        {/* Left: copy */}
+        <div className="flex min-w-0 flex-1 basis-[420px] flex-col gap-5 text-white">
+          <span
+            className="inline-flex w-fit items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-bold text-white"
+            style={{ background: "rgba(255,255,255,0.16)" }}
+          >
+            <Sparkles className="size-4" aria-hidden />
+            Free to start
+          </span>
+          <h2 className="m-0 font-serif text-[clamp(2.25rem,5vw,3.25rem)] font-semibold leading-[1.1] tracking-[-0.02em]">
+            Write smarter.
+            <br />
+            <span className="italic">Sound like you.</span>
+          </h2>
+          <p
+            className="m-0 max-w-[440px] text-[17px] leading-[26px]"
+            style={{ color: "#f1edfa" }}
+          >
+            Join 50,000+ writers who turn AI drafts into natural writing in
+            about two seconds. Free to try, no card needed.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={handleTryFree}
+              className="rounded-full bg-white px-6 py-[15px] text-[15px] font-extrabold transition hover:bg-white/90"
+              style={{ color: "#6642b6" }}
+            >
+              Try it free
+            </button>
+            <Link
+              href="#pricing"
+              className="rounded-full border px-6 py-[14px] text-[15px] font-bold text-white transition hover:bg-white/10"
+              style={{ borderColor: "rgba(255,255,255,0.5)" }}
+            >
+              See pricing
+            </Link>
+          </div>
+        </div>
+
+        {/* Right: floating cards */}
+        <div className="relative min-h-[320px] min-w-0 flex-1 basis-[420px]">
+          {/* Before card (top, slight -2deg tilt) */}
           <div
-            className="relative overflow-hidden rounded-[28px] px-6 pb-32 pt-20 text-center sm:px-16 sm:pb-36 sm:pt-24"
+            className="v3-bob absolute right-0 top-0 flex flex-col gap-2.5 rounded-[18px] bg-white px-5 py-[18px] shadow-[0_18px_40px_rgba(18,13,34,0.25)]"
             style={{
-              background:
-                "radial-gradient(120% 100% at 50% 0%, #A78BFA 0%, #8B5CF6 35%, #6D28D9 100%)",
+              left: "6%",
+              transform: "rotate(-2deg)",
+              ["--r" as string]: "-2deg",
             }}
           >
-            {/* Inner top highlight */}
+            <div className="flex justify-between text-[12px] font-bold text-ink-muted">
+              <span>Before</span>
+              <span>AI draft</span>
+            </div>
+            <p className="m-0 text-[14px] leading-[21px] text-ink">
+              It is important to note that the implementation of sustainable
+              practices can significantly impact performance metrics.
+            </p>
+          </div>
+
+          {/* After card (middle, dark, slight +1.5deg tilt) */}
+          <div
+            className="v3-bob v3-bob2 absolute left-0 flex flex-col gap-1.5 rounded-[16px] px-[18px] py-4 text-white shadow-[0_18px_40px_rgba(18,13,34,0.3)]"
+            style={{
+              top: 132,
+              width: "74%",
+              background: "#1a1233",
+              transform: "rotate(1.5deg)",
+              ["--r" as string]: "1.5deg",
+            }}
+          >
             <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"
-            />
-            {/* Radial light spot */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute left-1/2 top-0 size-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/15 blur-3xl"
-            />
-            {/* Subtle bottom-right glow */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -bottom-32 -right-20 size-80 rounded-full bg-fuchsia-400/20 blur-3xl"
-            />
-
-            <div className="relative">
-              {/* Chrome sparkle medallion */}
-              <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-gradient-to-b from-white/30 to-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_0_0_1px_rgba(255,255,255,0.2),0_10px_30px_-10px_rgba(0,0,0,0.25)] backdrop-blur-sm">
-                <Sparkles className="size-6 text-white" strokeWidth={1.8} aria-hidden />
-              </div>
-
-              <h2 className="mt-7 text-balance text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.05] tracking-[-0.02em] text-white">
-                Ready to write with confidence?
-              </h2>
-              <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-white/85">
-                Join thousands of students who use AlphaWrite to rewrite, improve
-                originality, and polish essays in seconds.
-              </p>
-
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-                <Link
-                  href="#pricing"
-                  className="group inline-flex items-center gap-2 rounded-2xl bg-white px-6 py-4 text-[15px] font-semibold text-violet-700 shadow-[0_1px_0_0_rgba(255,255,255,0.6)_inset,0_10px_24px_-8px_rgba(0,0,0,0.3)] transition hover:bg-slate-50"
-                >
-                  Get started
-                  <ArrowRight
-                    className="size-4 transition-transform group-hover:translate-x-0.5"
-                    aria-hidden
-                  />
-                </Link>
-                <Link
-                  href="#pricing"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-white/10 px-6 py-4 text-[15px] font-semibold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)] backdrop-blur-sm transition hover:bg-white/15"
-                >
-                  View pricing
-                </Link>
-              </div>
-
-              <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-white/75">
-                {["Cancel anytime", "Secure checkout"].map(
-                  (item) => (
-                    <span key={item} className="inline-flex items-center gap-1.5">
-                      <Check className="size-3.5" strokeWidth={2.4} aria-hidden />
-                      {item}
-                    </span>
-                  )
-                )}
-              </div>
+              className="text-[12px] font-extrabold"
+              style={{ color: "#c9b8ff" }}
+            >
+              After · Humanized
+            </div>
+            <div className="text-[14px] leading-[20px]">
+              When companies go sustainable, they often see real gains in
+              performance.
             </div>
           </div>
 
-          {/* Stats — half-overlap the bottom of the card */}
-          <div className="-mt-24 grid gap-4 px-4 sm:grid-cols-3 sm:gap-5 sm:px-12">
-            {[
-              { value: "50,000+", label: "Active users worldwide" },
-              { value: "10M+", label: "Words humanized" },
-              { value: "4.9 / 5", label: "Average rating" },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-2xl bg-white px-6 py-5 text-center shadow-[0_0_0_1px_rgba(15,23,42,0.04),0_1px_0_0_rgba(255,255,255,0.8)_inset,0_18px_38px_-18px_rgba(15,23,42,0.22),0_4px_8px_-4px_rgba(15,23,42,0.06)]"
-              >
-                <p className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">
-                  {stat.value}
-                </p>
-                <p className="mt-1 text-[13px] text-slate-500">{stat.label}</p>
+          {/* ~2s badge card (bottom) */}
+          <div
+            className="v3-bob v3-bob3 absolute bottom-0 flex items-center gap-3 rounded-[16px] bg-white px-[18px] py-3.5 shadow-[0_18px_40px_rgba(18,13,34,0.25)]"
+            style={{ right: "4%" }}
+          >
+            <span
+              className="flex size-10 items-center justify-center rounded-full font-serif font-bold text-ink"
+              style={{ background: "#f2b84b" }}
+            >
+              ~2s
+            </span>
+            <div>
+              <div className="text-[14px] font-extrabold text-ink">
+                Meaning preserved
               </div>
-            ))}
+              <div className="text-[12px] text-ink-muted">
+                Tone: Natural · Clarity: Clear
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

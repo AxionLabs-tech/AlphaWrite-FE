@@ -22,18 +22,11 @@ function UserNavPillSkeleton() {
 }
 
 const navLinks = [
-  { href: "/blog", label: "Blog" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#features", label: "Features" },
   { href: "/#pricing", label: "Pricing" },
-  { href: "https://discord.gg/NbfqDTCTu", label: "Discord", external: true },
+  { href: "/#faq", label: "FAQ" },
 ];
-
-function truncateEmail(email: string, maxLength = 20) {
-  if (email.length <= maxLength) return email;
-  const local = email.split("@")[0];
-  const domain = email.split("@")[1] ?? "";
-  if (local.length + 4 >= maxLength) return `${local.slice(0, maxLength - 4)}@${domain.slice(0, 1)}...`;
-  return `${local}@${domain.slice(0, 1)}...`;
-}
 
 function UserNavPill({
   email,
@@ -47,32 +40,28 @@ function UserNavPill({
   onNavigate?: () => void;
 }) {
   const initial = (name?.trim()?.[0] ?? email.trim()[0] ?? "?").toUpperCase();
-  const displayEmail = truncateEmail(email);
 
   return (
     <Link
       href="/dashboard"
       onClick={onNavigate}
-      className="flex items-center gap-3 rounded-full bg-slate-50 px-3 py-1.5 ring-1 ring-slate-200 transition hover:bg-slate-100"
+      className="inline-flex items-center gap-2.5 rounded-full bg-surface-raised/60 px-2.5 py-1.5 ring-1 ring-line transition hover:bg-surface-raised"
     >
       {image ? (
-        <div className="relative size-8 shrink-0 overflow-hidden rounded-full bg-slate-200">
+        <div className="relative size-7 shrink-0 overflow-hidden rounded-full bg-surface-raised">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={image} alt="" className="size-full object-cover" />
         </div>
       ) : (
         <div
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#8B5CF6] text-xs font-semibold text-white"
+          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-white"
           aria-hidden
         >
           {initial}
         </div>
       )}
-      <div className="min-w-0 flex-1 text-left">
-        <p className="truncate text-sm font-medium text-slate-900">{displayEmail}</p>
-        <p className="text-xs text-slate-500">Dashboard</p>
-      </div>
-      <ChevronRight className="size-4 shrink-0 text-slate-400" aria-hidden />
+      <span className="text-sm font-semibold text-ink">Dashboard</span>
+      <ChevronRight className="size-4 shrink-0 text-ink-muted" aria-hidden />
     </Link>
   );
 }
@@ -81,131 +70,145 @@ export default function LandingNav() {
   const { openAuthModal } = useAuthModal();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const auth = useAuthOptional();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    let lastY = typeof window === "undefined" ? 0 : window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 20);
+      // Always visible near the top; hide when scrolling down past threshold; reveal on scroll up.
+      if (y < 80) {
+        setHidden(false);
+      } else if (y > lastY + 4) {
+        setHidden(true);
+        if (mobileOpen) setMobileOpen(false);
+      } else if (y < lastY - 4) {
+        setHidden(false);
+      }
+      lastY = y;
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [mobileOpen]);
 
   return (
     <>
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
+        className={`sticky top-0 z-40 transform-gpu transition-all duration-300 ease-out ${
+          hidden ? "-translate-y-full" : "translate-y-0"
+        } ${
           scrolled
             ? "border-b border-slate-200/60 bg-white/80 shadow-sm backdrop-blur-xl"
             : "bg-transparent"
         }`}
       >
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto grid h-20 max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2.5 transition hover:opacity-80"
+            className="flex shrink-0 items-center transition hover:opacity-80"
+            aria-label="AlphaWrite home"
           >
             <Image
+              src="/brand/lockup.svg"
               alt="AlphaWrite"
-              src="/alphawrites.png"
-              width={120}
-              height={90}
-              className="h-20 w-auto"
+              width={240}
+              height={60}
+              priority
+              className="h-14 w-auto sm:h-16"
             />
           </Link>
 
-          {/* Desktop nav */}
+          {/* Desktop nav (centered) */}
           <nav
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center justify-center gap-1 md:flex"
             aria-label="Main navigation"
           >
-            {navLinks.map((item) =>
-              item.external ? (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-                >
-                  {item.label}
-                </a>
-              ) : (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-                >
-                  {item.label}
-                </Link>
-              )
-            )}
-            <span className="mx-2 h-5 w-px bg-slate-200" aria-hidden />
-            <div className="flex items-center gap-2">
-              {auth?.isLoading ? (
-                <UserNavPillSkeleton />
-              ) : auth?.isAuthenticated && auth.user ? (
-                <UserNavPill
-                  email={auth.user.email}
-                  name={auth.user.name}
-                  image={auth.user.image}
-                />
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      openAuthModal();
-                    }}
-                    className="rounded-lg px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 hover:text-slate-900"
-                  >
-                    Login
-                  </button>
-                  <button
-                    onClick={() => {
-                      setMobileOpen(false);
-                      openAuthModal();
-                    }}
-                    className="rounded-lg bg-[#8B5CF6] px-4 py-2 text-sm font-medium text-white transition hover:bg-violet-600"
-                  >
-                    Try for free
-                  </button>
-                </>
-              )}
-            </div>
+            {navLinks.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="rounded-lg px-3.5 py-2 text-sm font-medium text-ink-muted transition hover:bg-surface-raised hover:text-ink"
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
-          {/* Mobile: auth + burger */}
-          <div className="flex items-center gap-2 md:hidden">
+          {/* Auth group (right) */}
+          <div className="hidden items-center gap-2 justify-self-end md:flex">
             {auth?.isLoading ? (
-              <Skeleton className="h-9 w-20 rounded-lg" />
+              <UserNavPillSkeleton />
+            ) : auth?.isAuthenticated && auth.user ? (
+              <UserNavPill
+                email={auth.user.email}
+                name={auth.user.name}
+                image={auth.user.image}
+              />
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    openAuthModal();
+                  }}
+                  className="rounded-lg px-4 py-2 text-sm font-medium text-ink transition hover:bg-surface-raised"
+                >
+                  Log in
+                </button>
+                <button
+                  onClick={() => {
+                    setMobileOpen(false);
+                    openAuthModal();
+                  }}
+                  className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink/90"
+                >
+                  Try it free
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Mobile: auth + burger */}
+          <div className="col-start-3 flex items-center gap-2 md:hidden">
+            {auth?.isLoading ? (
+              <Skeleton className="h-9 w-24 rounded-full" />
             ) : auth?.isAuthenticated && auth.user ? (
               <Link
                 href="/dashboard"
-                className="flex items-center gap-2 rounded-full bg-slate-50 px-2.5 py-1.5 ring-1 ring-slate-200 transition hover:bg-slate-100"
+                className="inline-flex items-center gap-2 rounded-full bg-surface-raised/60 px-2.5 py-1.5 ring-1 ring-line transition hover:bg-surface-raised"
               >
                 {auth.user.image ? (
-                  <div className="relative size-7 shrink-0 overflow-hidden rounded-full bg-slate-200">
+                  <div className="relative size-6 shrink-0 overflow-hidden rounded-full bg-surface-raised">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={auth.user.image} alt="" className="size-full object-cover" />
                   </div>
                 ) : (
-                  <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#8B5CF6] text-[10px] font-semibold text-white" aria-hidden>
-                    {(auth.user.name?.trim()?.[0] ?? auth.user.email.trim()[0] ?? "?").toUpperCase()}
+                  <div
+                    className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-[10px] font-semibold text-white"
+                    aria-hidden
+                  >
+                    {(auth.user.name?.trim()?.[0] ??
+                      auth.user.email.trim()[0] ??
+                      "?").toUpperCase()}
                   </div>
                 )}
-                <div className="min-w-0 text-left">
-                  <p className="max-w-[100px] truncate text-xs font-medium text-slate-800">
-                    {auth.user.name || truncateEmail(auth.user.email, 14)}
-                  </p>
-                  <p className="text-[10px] text-slate-500">Dashboard</p>
-                </div>
+                <span className="text-xs font-semibold text-ink">
+                  Dashboard
+                </span>
+                <ChevronRight
+                  className="size-3.5 shrink-0 text-ink-muted"
+                  aria-hidden
+                />
               </Link>
             ) : (
               <button
                 type="button"
                 onClick={() => openAuthModal()}
-                className="rounded-lg bg-[#8B5CF6] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-violet-600"
+                className="rounded-lg bg-brand px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-brand-deep"
               >
                 Login
               </button>
@@ -226,29 +229,16 @@ export default function LandingNav() {
         {mobileOpen && (
           <div className="border-t border-slate-100 bg-white/95 px-4 py-4 backdrop-blur-xl md:hidden">
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-              {navLinks.map((item) =>
-                item.external ? (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMobileOpen(false)}
-                    className="rounded-lg px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                  >
-                    {item.label}
-                  </a>
-                ) : (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="rounded-lg px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                  >
-                    {item.label}
-                  </Link>
-                )
-              )}
+              {navLinks.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-4 py-3 text-sm font-medium text-ink transition hover:bg-surface-raised"
+                >
+                  {item.label}
+                </Link>
+              ))}
               <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-4">
                 {auth?.isLoading ? (
                   <UserNavPillSkeleton />
@@ -274,7 +264,7 @@ export default function LandingNav() {
                     <Link
                       href="/#humanizer"
                       onClick={() => setMobileOpen(false)}
-                      className="rounded-lg bg-[#8B5CF6] py-2.5 text-center text-sm font-medium text-white transition hover:bg-violet-600"
+                      className="rounded-lg bg-brand py-2.5 text-center text-sm font-medium text-white transition hover:bg-brand-deep"
                     >
                       Try for free
                     </Link>

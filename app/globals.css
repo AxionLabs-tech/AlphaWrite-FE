@@ -1,19 +1,42 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F7F5FF;
-  --foreground: #0F172A;
-  --primary: #8B5CF6;
-  --primary-foreground: #ffffff;
+  /* v3 design tokens */
+  --brand: #7955cb;
+  --brand-light: #8d69f3;
+  --brand-deep: #6642b6;
+  --on-brand: #ffffff;
+  --ink: #1a1233;
+  --ink-muted: #5c5670;
+  --surface: #ffffff;
+  --surface-raised: #f3effd;
+  --line: #e2dbf7;
+  --spark: #f2b84b;
+
+  --background: #fcfbff;
+  --foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
-  --font-sans: var(--font-geist-sans);
+  --color-brand: var(--brand);
+  --color-brand-light: var(--brand-light);
+  --color-brand-deep: var(--brand-deep);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-spark: var(--spark);
+  --font-sans: var(--font-manrope);
   --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-playfair);
+  --font-serif: var(--font-fraunces);
+  --font-display: var(--font-fraunces);
+  --font-poppins: var(--font-poppins);
 }
 
 html {
@@ -25,12 +48,21 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
   overflow-x: clip;
 }
 
+::selection {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+::-moz-selection {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
 .bg-gradient-brand {
-  background: linear-gradient(180deg, #8B5CF6 0%, #7C3AED 50%, #6D28D9 100%);
+  background: linear-gradient(180deg, var(--brand-light) 0%, var(--brand) 50%, var(--brand-deep) 100%);
 }
 
 @keyframes result-slide-in {
@@ -69,4 +101,62 @@ body {
 
 .animate-msg-in {
   animation: message-fade-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Modern three-dot pulse for "Sending…" style loading text */
+@keyframes dot-pulse {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+  30% { transform: translateY(-2px); opacity: 1; }
+}
+.animate-dot-pulse {
+  animation: dot-pulse 1.2s ease-in-out infinite;
+}
+
+/* v3 reference animations */
+@keyframes v3-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes v3-sweep {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+@keyframes v3-drift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes v3-bob {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-8px) rotate(var(--r, 0deg)); }
+}
+@keyframes v3-ring {
+  0% { box-shadow: 0 0 0 0 rgba(201, 184, 255, 0.55); }
+  100% { box-shadow: 0 0 0 22px rgba(201, 184, 255, 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .v3-up { animation: v3-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .v3-d1 { animation-delay: 0.08s; }
+  .v3-d2 { animation-delay: 0.16s; }
+  .v3-d3 { animation-delay: 0.24s; }
+  .v3-d4 { animation-delay: 0.32s; }
+  .v3-d5 { animation-delay: 0.45s; }
+  .v3-hl {
+    background-image: linear-gradient(#e9e0ff, #e9e0ff) !important;
+    background-repeat: no-repeat;
+    animation: v3-sweep 0.9s 0.5s cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+  .v3-drift {
+    background-size: 200% 200% !important;
+    animation: v3-drift 12s ease-in-out infinite;
+  }
+  .v3-bob { animation: v3-bob 5s ease-in-out infinite; }
+  .v3-bob2 { animation-delay: -1.6s; }
+  .v3-bob3 { animation-delay: -3.2s; }
+  .v3-ring { animation: v3-ring 1.8s ease-out infinite; }
+  .v3-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .v3-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -18px rgba(26, 18, 51, 0.35);
+  }
 }

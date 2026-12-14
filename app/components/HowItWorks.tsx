@@ -1,165 +1,440 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ClipboardList, BarChart3, Sparkles, Play } from "lucide-react";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useMotionValueEvent,
+  useTransform,
+  useSpring,
+  type MotionValue,
+} from "framer-motion";
+import { Zap } from "lucide-react";
+import { Reveal } from "./motion/Reveal";
 
-interface Step {
+type Step = {
   num: string;
-  eyebrow: string;
-  EyebrowIcon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   title: string;
   body: string;
-}
+};
 
 const STEPS: Step[] = [
   {
     num: "01",
-    eyebrow: "Paste & upload",
-    EyebrowIcon: ClipboardList,
-    title: "Paste your text",
-    body:
-      "Paste any content — homework, assignment, or AI-generated draft. We accept up to 4,000 words per request on Premium.",
+    title: "Drop your draft in",
+    body: "Paste text from ChatGPT, Claude, Gemini or whatever model you use — up to 4,000 words a request on Pro.",
   },
   {
     num: "02",
-    eyebrow: "Multi-detector check",
-    EyebrowIcon: BarChart3,
-    title: "Check the AI score",
-    body:
-      "One click runs your text against Turnitin, GPTZero, Copyleaks, ZeroGPT, QuillBot and Grammarly — see exactly how much reads as human.",
+    title: "Rewrite in one click",
+    body: "We rephrase it so it reads natural, with your meaning kept intact. Compare versions and keep the one that sounds like you.",
   },
   {
     num: "03",
-    eyebrow: "Rewrite",
-    EyebrowIcon: Sparkles,
-    title: "Humanize",
-    body:
-      "Rewrite to sound 100% human-written, preserving your meaning, tone and structure — and pass any AI detection check.",
+    title: "Double-check your score",
+    body: "Not sure yet? Run a free AI check and see your human, AI and paraphrased scores before you hand it in.",
   },
 ];
 
 export default function HowItWorks() {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
 
-  // Lazy-load the video when the section scrolls into view
-  useEffect(() => {
-    const el = containerRef.current;
-    const video = videoRef.current;
-    if (!el || !video) return;
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting && !video.src) {
-            video.src = "/how-it-works.mp4";
-            video.load();
-            video.play().catch(() => {});
-            io.disconnect();
-            break;
-          }
-        }
-      },
-      { rootMargin: "200px" }
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    const next = Math.min(
+      STEPS.length - 1,
+      Math.max(0, Math.floor(latest * STEPS.length))
     );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+    if (next !== active) setActive(next);
+  });
 
   return (
     <section
       id="how"
-      ref={containerRef}
-      className="px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32"
+      ref={sectionRef}
+      className="relative lg:h-[320vh]"
     >
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-16 max-w-2xl">
-          <span className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#8B5CF6]">
-            How it works
+      <div className="mx-auto max-w-[1200px] px-6 pt-20 pb-16 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-center lg:py-10">
+      {/* Heading */}
+      <Reveal className="mb-10 flex flex-col items-center gap-3 text-center lg:mb-8">
+        <span className="inline-flex items-center rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink">
+          How it works
+        </span>
+        <h2 className="m-0 max-w-[920px] font-serif text-[clamp(1.75rem,4.5vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
+          Three steps to writing that{" "}
+          <span className="italic" style={{ color: "#6642b6" }}>
+            sounds like you
           </span>
-          <h2 className="mt-4 text-balance text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.05] tracking-[-0.02em] text-slate-900">
-            Humanize AI writing in three simple steps.
-          </h2>
-          <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-slate-600">
-            Perfect for essays, assignments, blog posts and research papers.
-          </p>
-        </header>
+        </h2>
+      </Reveal>
 
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:items-start">
-          {/* Steps with violet hairline rail */}
-          <ol className="relative flex flex-col gap-1">
-            <span
-              aria-hidden
-              className="absolute left-[30px] top-9 bottom-9 w-px rounded-full bg-gradient-to-b from-violet-200 to-violet-200/5"
-            />
-            {STEPS.map((s) => {
-              const Icon = s.EyebrowIcon;
-              return (
-                <li
-                  key={s.num}
-                  className="relative grid grid-cols-[60px_1fr] gap-5 py-5"
+      {/* Split: steps (left) + preview (right) */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.15fr] lg:gap-12">
+        {/* Left: step cards */}
+        <ol className="m-0 flex list-none flex-col gap-3 p-0 lg:self-center">
+          {STEPS.map((s, i) => {
+            const isActive = i === active;
+            return (
+              <li key={s.num}>
+                <motion.button
+                  type="button"
+                  onClick={() => setActive(i)}
+                  aria-current={isActive ? "step" : undefined}
+                  initial={false}
+                  animate={{
+                    backgroundColor: isActive ? "#1a1233" : "#ffffff",
+                    borderColor: isActive ? "#1a1233" : "#e2dbf7",
+                    scale: isActive ? 1 : 0.985,
+                  }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative w-full cursor-pointer overflow-hidden rounded-[24px] border p-5 text-left sm:p-6"
                 >
-                  <div className="flex size-[60px] items-center justify-center rounded-[18px] bg-white font-serif text-[22px] font-semibold tracking-[-0.02em] tabular-nums text-violet-700 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_8px_24px_-8px_rgba(15,23,42,0.12)]">
-                    {s.num}
+                  <div className="flex items-start gap-4">
+                    <motion.span
+                      initial={false}
+                      animate={{
+                        backgroundColor: isActive ? "#a88cf7" : "#f3effd",
+                        color: isActive ? "#1a1233" : "#5c5670",
+                      }}
+                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                      className="flex size-11 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums"
+                      aria-hidden
+                    >
+                      {s.num}
+                    </motion.span>
+                    <div className="flex flex-col gap-2">
+                      <motion.h3
+                        initial={false}
+                        animate={{ color: isActive ? "#ffffff" : "#1a1233" }}
+                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                        className="m-0 text-[20px] font-semibold tracking-[-0.01em]"
+                      >
+                        {s.title}
+                      </motion.h3>
+                      <motion.p
+                        initial={false}
+                        animate={{ color: isActive ? "#cfc6ea" : "#5c5670" }}
+                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                        className="m-0 text-[14px] leading-[22px]"
+                      >
+                        {s.body}
+                      </motion.p>
+                    </div>
                   </div>
-                  <div className="pt-1">
-                    <p className="mb-1.5 inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8B5CF6]">
-                      <span className="flex size-[18px] items-center justify-center rounded-md bg-violet-100/80">
-                        <Icon className="size-3 text-[#8B5CF6]" aria-hidden />
-                      </span>
-                      {s.eyebrow}
-                    </p>
-                    <h3 className="mb-1.5 text-[22px] font-bold tracking-[-0.015em] text-slate-900">
-                      {s.title}
-                    </h3>
-                    <p className="text-[15px] leading-relaxed text-slate-600">
-                      {s.body}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+                  <AnimatePresence>
+                    {isActive && (
+                      <StepProgressBar
+                        scrollYProgress={scrollYProgress}
+                        index={i}
+                        total={STEPS.length}
+                      />
+                    )}
+                  </AnimatePresence>
+                </motion.button>
+              </li>
+            );
+          })}
 
-          {/* Sticky video frame — 16:10 */}
-          <div className="lg:sticky lg:top-24">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-slate-900 shadow-[0_0_0_1px_rgba(15,23,42,0.08),0_30px_60px_-20px_rgba(15,23,42,0.35)]">
-              {/* Gradient fallback visible until the video has data */}
-              <div
+          {/* Try it now button */}
+          <li className="mt-2">
+            <Link
+              href="#humanizer"
+              className="inline-flex items-center gap-2.5 rounded-full bg-ink py-1.5 pl-1.5 pr-5 text-[14px] font-bold text-white transition hover:bg-ink/90"
+            >
+              <span
+                className="flex size-8 items-center justify-center rounded-full"
+                style={{ background: "#a88cf7" }}
                 aria-hidden
-                className={`absolute inset-0 flex items-center justify-center transition-opacity duration-500 ${
-                  loaded ? "opacity-0" : "opacity-100"
-                }`}
-                style={{
-                  background:
-                    "radial-gradient(120% 60% at 50% 20%, rgba(139, 92, 246, 0.45), transparent 60%), linear-gradient(160deg, #0F172A, #6D28D9)",
-                }}
               >
-                <span className="flex size-[88px] items-center justify-center rounded-full bg-white/10 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18),0_20px_40px_-10px_rgba(139,92,246,0.5)]">
-                  <Play
-                    className="size-9 translate-x-0.5 text-white/85"
-                    strokeWidth={1.5}
-                    fill="currentColor"
-                    aria-hidden
-                  />
-                </span>
-              </div>
-              <video
-                ref={videoRef}
-                loop
-                muted
-                playsInline
-                preload="none"
-                onLoadedData={() => setLoaded(true)}
-                className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${
-                  loaded ? "opacity-100" : "opacity-0"
-                }`}
-              />
+                <Zap className="size-4 text-white" strokeWidth={2.5} />
+              </span>
+              Try it now
+            </Link>
+          </li>
+        </ol>
+
+        {/* Right: preview (section is already pinned so no extra sticky) */}
+        <div className="lg:self-stretch">
+          <div
+            className="relative flex h-full flex-col overflow-hidden rounded-[32px] p-8 sm:p-10"
+            style={{
+              background:
+                "linear-gradient(135deg, #b9a3fa 0%, #efe9ff 50%, #f7dfb0 100%)",
+              backgroundSize: "100% 100%",
+            }}
+          >
+            <div className="flex flex-1 items-center justify-center">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={active}
+                  initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -16, scale: 0.98 }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-full"
+                >
+                  {active === 0 && <PreviewPaste />}
+                  {active === 1 && <PreviewHumanize />}
+                  {active === 2 && <PreviewCheck />}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Progress dots */}
+            <div className="relative mt-6 flex items-center justify-center gap-1.5">
+              {STEPS.map((_, i) => (
+                <StepDot key={i} filled={i === active} />
+              ))}
             </div>
           </div>
         </div>
       </div>
+      </div>
     </section>
+  );
+}
+
+function StepProgressBar({
+  scrollYProgress,
+  index,
+  total,
+}: {
+  scrollYProgress: MotionValue<number>;
+  index: number;
+  total: number;
+}) {
+  // Local progress within this step's slice of the total scroll range.
+  const local = useTransform(scrollYProgress, (p) => {
+    const start = index / total;
+    const end = (index + 1) / total;
+    const v = (p - start) / (end - start);
+    return Math.max(0, Math.min(1, v));
+  });
+  const smooth = useSpring(local, { stiffness: 60, damping: 20, mass: 1 });
+  const width = useTransform(smooth, (v) => `${v * 100}%`);
+  return (
+    <motion.span
+      aria-hidden
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+      className="pointer-events-none absolute bottom-0 left-0 h-1 rounded-r-full"
+      style={{
+        width,
+        background: "linear-gradient(to right, #a88cf7, #c9b8ff)",
+      }}
+    />
+  );
+}
+
+function StepDot({ filled }: { filled: boolean }) {
+  return (
+    <motion.span
+      animate={{
+        width: filled ? 28 : 8,
+        backgroundColor: filled ? "#1a1233" : "#c9bdf0",
+      }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      className="h-2 rounded-full"
+      aria-hidden
+    />
+  );
+}
+
+/* ---------- Preview panels ---------- */
+
+function PreviewShell({
+  label,
+  children,
+  footer,
+}: {
+  label: string;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
+  return (
+    <div className="mx-auto max-w-[480px] rounded-[22px] bg-white shadow-[0_24px_60px_rgba(26,18,51,0.14)]">
+      {/* Chrome */}
+      <div
+        className="flex items-center justify-between border-b px-5 py-3.5"
+        style={{ borderColor: "#efeaff" }}
+      >
+        <div className="flex items-center gap-2.5">
+          <span className="size-3 rounded-full" style={{ background: "#e2dbf7" }} />
+          <span className="size-3 rounded-full" style={{ background: "#e2dbf7" }} />
+          <span className="size-3 rounded-full" style={{ background: "#e2dbf7" }} />
+          <span className="ml-2 text-[13px] font-semibold text-ink-muted">
+            {label}
+          </span>
+        </div>
+        <span
+          className="rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink-muted"
+          style={{ borderColor: "#e2dbf7" }}
+        >
+          Demo
+        </span>
+      </div>
+      <div className="flex flex-col gap-4 p-6">
+        {children}
+        {footer}
+      </div>
+    </div>
+  );
+}
+
+function PreviewPaste() {
+  return (
+    <PreviewShell
+      label="Your draft"
+      footer={
+        <div className="flex items-center justify-between">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-medium text-ink"
+            style={{ borderColor: "#e2dbf7" }}
+          >
+            <span className="size-1.5 rounded-full bg-ink" aria-hidden />
+            28 words
+          </span>
+          <span className="inline-flex items-center gap-2 rounded-full bg-ink py-1.5 pl-1.5 pr-4 text-[13px] font-medium text-white">
+            <span
+              className="flex size-7 items-center justify-center rounded-full"
+              style={{ background: "#a88cf7" }}
+              aria-hidden
+            >
+              <Zap className="size-3.5 text-white" strokeWidth={2.5} />
+            </span>
+            Humanize AI Writing
+          </span>
+        </div>
+      }
+    >
+      <div
+        className="min-h-[200px] rounded-2xl border p-5 text-[15px] leading-[25px] text-ink"
+        style={{ borderColor: "#e2dbf7", background: "#fcfbff" }}
+      >
+        Moreover, it is crucial to acknowledge that AI writing tools have
+        fundamentally transformed the manner in which students approach essays
+        and assignments across every academic discipline.
+      </div>
+    </PreviewShell>
+  );
+}
+
+function PreviewHumanize() {
+  return (
+    <PreviewShell
+      label="Humanized"
+      footer={
+        <div className="flex items-center justify-between">
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-medium text-ink"
+            style={{ borderColor: "#e2dbf7" }}
+          >
+            <span className="size-1.5 rounded-full bg-brand" aria-hidden />
+            Version 1 of 2
+          </span>
+          <span
+            className="rounded-full px-3.5 py-2 text-[12px] font-semibold"
+            style={{ background: "#f3effd", color: "#6642b6" }}
+          >
+            Meaning kept
+          </span>
+        </div>
+      }
+    >
+      <div>
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
+          Before
+        </p>
+        <div
+          className="rounded-xl border p-4 text-[14px] leading-[22px] text-ink-muted line-clamp-2"
+          style={{ borderColor: "#e2dbf7", background: "#fcfbff" }}
+        >
+          Moreover, it is crucial to acknowledge that AI writing tools have
+          fundamentally transformed the manner in which students approach…
+        </div>
+      </div>
+      <div>
+        <p
+          className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em]"
+          style={{ color: "#6642b6" }}
+        >
+          After
+        </p>
+        <div
+          className="rounded-xl border p-4 text-[15px] leading-[25px] text-ink"
+          style={{ borderColor: "#c9bdf0", background: "#f3effd" }}
+        >
+          AI writing tools have quietly changed how students tackle essays —
+          and most of them aren&apos;t going back.
+        </div>
+      </div>
+    </PreviewShell>
+  );
+}
+
+function PreviewCheck() {
+  const scores = [
+    { label: "Human", value: 92, color: "#16a34a" },
+    { label: "AI", value: 6, color: "#dc2626" },
+    { label: "Paraphrased", value: 2, color: "#f59e0b" },
+  ];
+  return (
+    <PreviewShell label="AI Detector">
+      <div className="flex items-center justify-between">
+        <div>
+          <p
+            className="m-0 text-[11px] font-bold uppercase tracking-[0.14em]"
+            style={{ color: "#16a34a" }}
+          >
+            Reads human
+          </p>
+          <p className="m-0 font-serif text-[44px] font-semibold leading-[1.1] text-ink">
+            92%
+          </p>
+          <p className="m-0 text-[12px] text-ink-muted">
+            across 6 detectors
+          </p>
+        </div>
+        <span
+          className="flex size-16 items-center justify-center rounded-full font-serif text-[17px] font-semibold"
+          style={{ background: "#f3effd", color: "#6642b6" }}
+        >
+          AI
+        </span>
+      </div>
+      <div className="flex flex-col gap-3">
+        {scores.map((s) => (
+          <div key={s.label} className="flex items-center gap-3">
+            <span className="w-28 shrink-0 text-[13px] font-medium text-ink-muted">
+              {s.label}
+            </span>
+            <div
+              className="relative h-2 flex-1 overflow-hidden rounded-full"
+              style={{ background: "#efeaff" }}
+            >
+              <motion.div
+                className="absolute inset-y-0 left-0 rounded-full"
+                style={{ background: s.color }}
+                initial={{ width: 0 }}
+                animate={{ width: `${s.value}%` }}
+                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </div>
+            <span className="w-12 shrink-0 text-right text-[13px] font-semibold tabular-nums text-ink">
+              {s.value}%
+            </span>
+          </div>
+        ))}
+      </div>
+    </PreviewShell>
   );
 }

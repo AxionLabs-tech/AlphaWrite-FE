@@ -1,9 +1,37 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
 import Link from "next/link";
 import { useCreateCheckoutSession } from "@/services/hooks";
+import { Reveal, StaggerGroup, StaggerItem } from "./motion/Reveal";
+
+function PlanCheck({
+  circleFill,
+  strokeColor,
+}: {
+  circleFill: string;
+  strokeColor: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      style={{ flex: "none" }}
+    >
+      <circle cx="12" cy="12" r="11" fill={circleFill} />
+      <path
+        d="M7 12.5l3.2 3L17 9"
+        fill="none"
+        stroke={strokeColor}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 // --- Types (match backend / checkout) ---
 type PlanId = "basic" | "pro" | "premium";
@@ -173,19 +201,27 @@ export default function LandingPricing() {
   };
 
   return (
-    <section id="pricing" className="px-4 py-24 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
-      <div className="mx-auto max-w-6xl">
-        <header className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#8B5CF6]">
+    <section id="pricing" style={{ background: "#fcfbff" }}>
+      <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-9 px-6 py-24">
+        <Reveal
+          as="header"
+          className="flex max-w-[520px] flex-col items-center gap-3.5 text-center"
+        >
+          <span className="inline-flex items-center rounded-full border border-line bg-white px-3 py-[5px] text-[12px] font-bold text-ink">
             Pricing
           </span>
-          <h2 className="mt-4 text-balance text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.05] tracking-[-0.02em] text-slate-900">
-            Simple, transparent pricing.
+          <h2 className="m-0 font-serif text-[clamp(2rem,5vw,3rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
+            Simple,{" "}
+            <span className="italic" style={{ color: "#6642b6" }}>
+              transparent
+            </span>{" "}
+            pricing.
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[17px] leading-relaxed text-slate-600">
-            Choose the plan that fits your needs. Limits match what the product enforces.
+          <p className="m-0 text-[17px] leading-[26px] text-ink-muted">
+            Choose the plan that fits your needs. Limits match what the product
+            enforces.
           </p>
-        </header>
+        </Reveal>
 
         {error && (
           <div
@@ -198,14 +234,19 @@ export default function LandingPricing() {
 
         {/* Monthly / Yearly toggle */}
         <div className="mt-10 flex justify-center">
-          <div className="inline-flex items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div
+            role="group"
+            aria-label="Billing period"
+            className="inline-flex items-center rounded-full border border-line bg-white p-1"
+          >
             <button
               type="button"
               onClick={() => setInterval("monthly")}
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+              aria-pressed={interval === "monthly"}
+              className={`rounded-full px-[22px] py-2.5 text-[14px] font-semibold transition ${
                 interval === "monthly"
-                  ? "bg-[#8B5CF6] text-white shadow-sm shadow-violet-500/30"
-                  : "text-slate-600 hover:bg-slate-50"
+                  ? "bg-ink text-white"
+                  : "text-ink-muted hover:text-ink"
               }`}
             >
               Monthly
@@ -213,19 +254,17 @@ export default function LandingPricing() {
             <button
               type="button"
               onClick={() => setInterval("yearly")}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+              aria-pressed={interval === "yearly"}
+              className={`flex items-center gap-2 rounded-full px-[18px] py-2.5 text-[14px] font-bold transition ${
                 interval === "yearly"
-                  ? "bg-[#8B5CF6] text-white shadow-sm shadow-violet-500/30"
-                  : "text-slate-600 hover:bg-slate-50"
+                  ? "bg-ink text-white"
+                  : "text-ink-muted hover:text-ink"
               }`}
             >
-              Yearly
+              Annual
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${
-                  interval === "yearly"
-                    ? "bg-white/20 text-white"
-                    : "bg-emerald-100 text-emerald-700"
-                }`}
+                className="rounded-full px-2 py-[3px] text-[11px] font-extrabold"
+                style={{ background: "#c9b8ff", color: "#120d22" }}
               >
                 Save 20%
               </span>
@@ -233,7 +272,7 @@ export default function LandingPricing() {
           </div>
         </div>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+        <StaggerGroup className="mt-9 grid w-full grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {PLANS.map((plan) => {
             const effectiveInterval =
               plan.id === "basic"
@@ -243,133 +282,175 @@ export default function LandingPricing() {
                   : "monthly";
             const { main, sub } = formatPrice(plan, effectiveInterval);
             const isPopular = plan.id === "pro";
+            const showSave =
+              (plan.id === "pro" || plan.id === "premium") &&
+              interval === "yearly";
 
-            const cardClass = isPopular
-              ? "relative flex flex-col overflow-hidden rounded-3xl bg-slate-900 p-7 text-white shadow-[0_0_0_1px_rgba(139,92,246,0.4),0_32px_64px_-24px_rgba(139,92,246,0.55),0_12px_24px_-8px_rgba(15,23,42,0.25)] sm:p-8"
-              : "relative flex flex-col rounded-3xl bg-white p-7 shadow-[0_0_0_1px_rgba(15,23,42,0.04),0_1px_0_0_rgba(255,255,255,0.8)_inset,0_12px_32px_-16px_rgba(15,23,42,0.18),0_4px_8px_-4px_rgba(15,23,42,0.06)] transition-all duration-300 hover:shadow-[0_0_0_1px_rgba(139,92,246,0.18),0_1px_0_0_rgba(255,255,255,0.8)_inset,0_24px_48px_-20px_rgba(15,23,42,0.22),0_6px_12px_-4px_rgba(15,23,42,0.08)] sm:p-8";
+            const priceMain = main.split("/")[0];
+            const pricePer = main.includes("/") ? "/" + main.split("/")[1] : "";
+
+            if (isPopular) {
+              return (
+                <StaggerItem
+                  key={plan.id}
+                  className="v3-lift -my-1.5 flex min-h-[640px] flex-col gap-8 rounded-[28px] p-10 text-white shadow-[0_24px_60px_-20px_rgba(26,18,51,0.5)]"
+                  style={{ background: "#1a1233" }}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="m-0 text-[22px] font-extrabold">
+                        {plan.name}
+                      </h3>
+                      <div
+                        className="mt-2 text-[14px]"
+                        style={{ color: "#b5aecb" }}
+                      >
+                        {plan.tagline}
+                      </div>
+                    </div>
+                    <span
+                      className="rounded-full px-3 py-1.5 text-[11px] font-extrabold tracking-[0.04em]"
+                      style={{ background: "#c9b8ff", color: "#120d22" }}
+                    >
+                      MOST POPULAR
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="flex items-baseline gap-1">
+                      <span className="font-serif text-[52px] font-extrabold leading-[56px] tracking-[-0.03em]">
+                        {priceMain}
+                      </span>
+                      {pricePer && (
+                        <span
+                          className="text-[15px]"
+                          style={{ color: "#b5aecb" }}
+                        >
+                          {pricePer}
+                        </span>
+                      )}
+                    </div>
+                    <div
+                      className="mt-2 flex items-center gap-2 text-[13px]"
+                      style={{ color: "#b5aecb" }}
+                    >
+                      {sub ?? "Cancel anytime"}
+                      {showSave && (
+                        <span
+                          className="rounded-full px-2 py-[3px] text-[12px] font-bold"
+                          style={{ background: "#2e2552", color: "#c9b8ff" }}
+                        >
+                          Save 20%
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <ul
+                    className="m-0 flex flex-1 list-none flex-col gap-3.5 border-t pt-6 text-[15px] leading-[21px]"
+                    style={{ borderColor: "#2e2552" }}
+                  >
+                    {plan.features.map((f) => (
+                      <li key={f} className="flex items-start gap-3">
+                        <PlanCheck
+                          circleFill="#c9b8ff"
+                          strokeColor="#120d22"
+                        />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => handleCheckout(plan.id)}
+                    className="rounded-full py-4 text-center text-[15px] font-extrabold transition hover:opacity-90 disabled:opacity-70"
+                    style={{ background: "#c9b8ff", color: "#120d22" }}
+                  >
+                    {checkingOutPlan === plan.id && isLoading
+                      ? "Redirecting…"
+                      : "Subscribe"}
+                  </button>
+                </StaggerItem>
+              );
+            }
 
             return (
-              <div key={plan.id} className={cardClass}>
-                {/* Violet halo behind Pro */}
-                {isPopular && (
-                  <div
-                    aria-hidden
-                    className="pointer-events-none absolute -inset-px -z-10 rounded-3xl bg-gradient-to-br from-violet-500/30 via-transparent to-fuchsia-500/30 blur-lg"
-                  />
-                )}
-
-                {isPopular && (
-                  <div className="mb-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-gradient-to-r from-[#8B5CF6] to-violet-600 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md shadow-violet-500/40">
-                    <svg
-                      width="11"
-                      height="11"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden
-                    >
-                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                    </svg>
-                    Most popular
+              <StaggerItem
+                key={plan.id}
+                className="v3-lift flex min-h-[620px] flex-col gap-8 rounded-[28px] border bg-white p-10"
+                style={{ borderColor: "#ece6fb" }}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="m-0 text-[22px] font-extrabold text-ink">
+                      {plan.name}
+                    </h3>
+                    <div className="mt-2 text-[14px] text-ink-muted">
+                      {plan.tagline}
+                    </div>
                   </div>
-                )}
-
-                <h3
-                  className={`text-xl font-bold tracking-tight ${
-                    isPopular ? "text-white" : "text-slate-900"
-                  }`}
-                >
-                  {plan.name}
-                </h3>
-                <p
-                  className={`mt-1 text-sm leading-relaxed ${
-                    isPopular ? "text-slate-300" : "text-slate-500"
-                  }`}
-                >
-                  {plan.tagline}
-                </p>
-
-                <div className="mt-6 flex items-baseline gap-1">
-                  <span
-                    className={`text-4xl font-bold tracking-tight ${
-                      isPopular ? "text-white" : "text-slate-900"
-                    }`}
-                  >
-                    {main.split("/")[0]}
-                  </span>
-                  {main.includes("/") && (
-                    <span
-                      className={`text-sm font-medium ${
-                        isPopular ? "text-slate-400" : "text-slate-500"
-                      }`}
-                    >
-                      /{main.split("/")[1]}
-                    </span>
-                  )}
                 </div>
-                <p
-                  className={`mt-1 text-[13px] ${
-                    isPopular ? "text-slate-400" : "text-slate-500"
-                  }`}
+
+                <div>
+                  <div className="flex items-baseline gap-1">
+                    <span className="font-serif text-[52px] font-extrabold leading-[56px] tracking-[-0.03em] text-ink">
+                      {priceMain}
+                    </span>
+                    {pricePer && (
+                      <span className="text-[15px] text-ink-muted">
+                        {pricePer}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-2 flex items-center gap-2 text-[13px] text-ink-muted">
+                    {sub ?? "Cancel anytime"}
+                    {showSave && (
+                      <span
+                        className="rounded-full px-2 py-[3px] text-[12px] font-bold"
+                        style={{ background: "#f3effd", color: "#6642b6" }}
+                      >
+                        Save 20%
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <ul
+                  className="m-0 flex flex-1 list-none flex-col gap-3.5 border-t pt-6 text-[15px] leading-[21px] text-ink"
+                  style={{ borderColor: "#ece6fb" }}
                 >
-                  {sub ?? "Cancel anytime"}
-                </p>
+                  {plan.features.map((f) => (
+                    <li key={f} className="flex items-start gap-3">
+                      <PlanCheck circleFill="#1a1233" strokeColor="#ffffff" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
 
                 <button
                   type="button"
                   disabled={isLoading}
                   onClick={() => handleCheckout(plan.id)}
-                  className={
-                    isPopular
-                      ? "mt-6 inline-flex w-full items-center justify-center rounded-xl bg-white px-5 py-3.5 text-[15px] font-semibold text-slate-900 shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_8px_20px_-6px_rgba(0,0,0,0.3)] transition hover:bg-slate-50 disabled:opacity-70"
-                      : "mt-6 inline-flex w-full items-center justify-center rounded-xl bg-white px-5 py-3.5 text-[15px] font-semibold text-slate-800 shadow-[0_0_0_1px_rgba(226,232,240,1),0_1px_2px_rgba(15,23,42,0.04)] transition hover:shadow-[0_0_0_1px_rgba(203,213,225,1),0_4px_10px_-2px_rgba(15,23,42,0.08)] disabled:opacity-70"
-                  }
+                  className="rounded-full bg-ink py-4 text-center text-[15px] font-bold text-white transition hover:bg-ink/90 disabled:opacity-70"
                 >
-                  {checkingOutPlan === plan.id && isLoading ? "Redirecting…" : "Subscribe"}
+                  {checkingOutPlan === plan.id && isLoading
+                    ? "Redirecting…"
+                    : "Subscribe"}
                 </button>
-
-                <div
-                  className={`my-6 h-px ${isPopular ? "bg-white/10" : "bg-slate-200/70"}`}
-                />
-
-                <ul className="space-y-3">
-                  {plan.features.map((f) => (
-                    <li
-                      key={f}
-                      className={`flex items-start gap-2.5 text-[13.5px] leading-relaxed ${
-                        isPopular ? "text-slate-200" : "text-slate-600"
-                      }`}
-                    >
-                      <span
-                        className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full ${
-                          isPopular
-                            ? "bg-violet-500/30 text-violet-200"
-                            : "bg-violet-50 text-[#8B5CF6]"
-                        }`}
-                      >
-                        <Check className="size-2.5" strokeWidth={3} aria-hidden />
-                      </span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGroup>
 
-        <div className="mt-10 flex flex-col items-center gap-1 text-center text-sm text-slate-600">
-          <p>Cancel anytime.</p>
-          <p>
-            Need a custom plan?{" "}
-            <Link href="#cta" className="font-medium text-[#8B5CF6] hover:underline">
-              Contact our sales team
-            </Link>
-          </p>
-        </div>
+        <p className="mt-9 text-center text-[15px] text-ink-muted">
+          Cancel anytime. Need a custom plan?{" "}
+          <Link href="#cta" className="font-bold text-ink hover:underline">
+            Contact our sales team
+          </Link>
+          .
+        </p>
       </div>
     </section>
   );

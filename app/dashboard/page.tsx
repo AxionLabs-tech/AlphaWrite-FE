@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { User, LogOut, Coins, CreditCard } from "lucide-react";
 import { useAuth, useSubscriptionStatus, useCancelSubscription, useReactivateSubscription } from "@/services/hooks";
+import RecentWork from "@/app/components/dashboard/RecentWork";
 
 function planWordsLabel(plan: string): string {
   const p = plan.toLowerCase();
@@ -55,12 +56,22 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16 min-h-[calc(100vh-12rem)]">
-      <div className="mb-8 border-l-4 border-[#8B5CF6] pl-4">
-        <h1 className="bg-linear-to-r from-[#8B5CF6] to-violet-600 bg-clip-text text-2xl font-bold tracking-tight text-transparent sm:text-3xl">
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16 min-h-[calc(100vh-12rem)]">
+      <div className="mb-10">
+        <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink">
+          <span className="size-2 rounded-full bg-brand" aria-hidden />
           Dashboard
+        </span>
+        <h1 className="mt-5 font-serif text-[clamp(2.25rem,5vw,3rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">
+          Welcome{" "}
+          <span className="italic" style={{ color: "#6642b6" }}>
+            back
+          </span>
         </h1>
-        <p className="mt-1 text-sm text-slate-500">Account overview</p>
+        <p className="mt-3 max-w-xl text-[15px] leading-[24px] text-ink-muted sm:text-base">
+          Manage your account, track your usage, and access your humanization
+          history.
+        </p>
       </div>
       <div className="space-y-6">
         {/* Account card - no border, shadow only */}
@@ -196,6 +207,9 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+
+        {/* Recent work */}
+        <RecentWork />
       </div>
 
       {/* Cancel confirmation modal */}
